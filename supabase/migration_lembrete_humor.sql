@@ -1,4 +1,4 @@
--- Lembrete de humor das 20h: guarda quem já foi lembrado hoje (casal e turma), pra o aviso
+-- Lembrete de humor das 15h: guarda quem já foi lembrado hoje (casal e turma), pra o aviso
 -- sair no máximo uma vez por pessoa por dia, mesmo se o job rodar duas vezes. Só o script do
 -- GitHub Actions (chave secreta) mexe aqui — sem policies, ninguém do app enxerga.
 create table if not exists mood_reminder_sent (
