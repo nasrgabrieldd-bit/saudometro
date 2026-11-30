@@ -4764,9 +4764,9 @@ async function renderHome() {
     weekHasSomething: feat("goal") || feat("next") ? weekHasSomething : true,
   });
 
-  // depois das 20h, se ainda não registrou o humor de hoje, lembra antes que o dia acabe
+  // depois das 15h, se ainda não registrou o humor de hoje, lembra no meio da tarde
   const iLoggedMoodToday = recentMoods.some((m) => m.role === State.role && m.day === todayStr);
-  const showMoodReminder = new Date().getHours() >= 20 && !iLoggedMoodToday;
+  const showMoodReminder = new Date().getHours() >= 15 && !iLoggedMoodToday;
 
   // cada card da tela inicial; a ordem e quais aparecem vêm da configuração do casal
   const nextSpecial = homeWidgetOn("special") ? await findNextSpecialDate() : null;
@@ -4838,7 +4838,7 @@ async function renderHome() {
     ${showMoodReminder ? `
       <div class="banner banner-warm" id="mood-reminder-banner" style="cursor:pointer;">
         <div class="banner-icon">🌙</div>
-        <div class="banner-text"><strong>O dia tá quase acabando!</strong>Você ainda não registrou seu humor de hoje. Não esquece 💗</div>
+        <div class="banner-text"><strong>Já registrou seu humor de hoje?</strong>Leva só um minutinho e o seu par fica sabendo como você está 💗</div>
       </div>
     ` : ""}
     ${shouldShowInstallHint() ? `

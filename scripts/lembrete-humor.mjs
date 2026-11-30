@@ -1,8 +1,8 @@
-// Lembrete das 20h: quem ainda não registrou o humor de hoje (casal e turma) recebe uma
+// Lembrete das 15h: quem ainda não registrou o humor de hoje (casal e turma) recebe uma
 // notificação push fofa, estilo Duolingo, pedindo pra atualizar. No máximo uma vez por pessoa
 // por dia (tabela mood_reminder_sent). Chama as Edge Functions "notify" e "notify-friends"
 // direto, com um payload sintético, igual o script de aniversário.
-// Roda todo dia 23h UTC (= 20h de Brasília) pelo GitHub Actions (manutencao.yml).
+// Roda todo dia 18h UTC (= 15h de Brasília) pelo GitHub Actions (manutencao.yml).
 // Variáveis: SUPABASE_URL e SUPABASE_SECRET_KEY. FORCAR=1 ignora a trava de horário (testes).
 // ALVO_ROLE=tata (ou gabriel): disparo manual só pra essa pessoa no casal, ignorando horário,
 // se já registrou o humor e se já foi lembrada hoje.
@@ -22,8 +22,8 @@ const partes = Object.fromEntries(
 );
 const today = `${partes.year}-${partes.month}-${partes.day}`;
 const alvoRole = ["gabriel", "tata"].includes(process.env.ALVO_ROLE) ? process.env.ALVO_ROLE : null;
-if (Number(partes.hour) < 20 && process.env.FORCAR !== "1" && !alvoRole) {
-  console.log(`Ainda são ${partes.hour}h em Brasília — o lembrete só sai depois das 20h.`);
+if (Number(partes.hour) < 15 && process.env.FORCAR !== "1" && !alvoRole) {
+  console.log(`Ainda são ${partes.hour}h em Brasília — o lembrete só sai depois das 15h.`);
   process.exit(0);
 }
 

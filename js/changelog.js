@@ -394,8 +394,8 @@ export const CHANGELOG = [
     id: "lembrete-humor-20h-2026-10",
     tag: "geral",
     emoji: "🦫",
-    title: "Lembrete do humor às 20h",
-    text: "Se às 20h você ainda não registrou o humor do dia, o app manda uma notificação fofa (estilo Duolingo) te chamando pra atualizar. Precisa estar com as notificações ligadas no aparelho, em Perfil.",
+    title: "Lembrete do humor à tarde",
+    text: "Se às 15h você ainda não registrou o humor do dia, o app manda uma notificação fofa (estilo Duolingo) te chamando pra atualizar. Precisa estar com as notificações ligadas no aparelho, em Perfil.",
   },
   {
     id: "humor-cheirinho-2026-11",
