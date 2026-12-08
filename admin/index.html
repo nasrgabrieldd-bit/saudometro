@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1a1730">
+<title>Central do dono · Saudômetro</title>
+<link rel="icon" href="../icons/icon.png">
+<link rel="stylesheet" href="../css/fonts.css">
+<style>
+:root{
+  --bg:#f4f1f7;--sf:#fff;--sf2:#fbe8ef;--sk:#efe9f3;--bd:#eadfe9;--tx:#2a2036;--mu:#6f6280;
+  --ac:#c9305a;--acs:#bd2b55;--acl:#ffd6e2;--ok:#276b4b;--okl:#d7f2e6;--wn:#8a5a00;--wnl:#ffe6c2;--er:#a83722;--erl:#fbe0da;
+  --vi:#7a4dff;--bl:#3d66c9;--coin:#f0b429;--sh:0 8px 28px rgba(60,20,70,.10);
+  --fd:"Baloo 2","Nunito",system-ui,sans-serif;--fb:"Nunito",system-ui,sans-serif;
+}
+:root[data-theme="dark"]{--bg:#15101b;--sf:#211a2b;--sf2:#33202f;--sk:#1a1422;--bd:#382c45;--tx:#f3ecf7;--mu:#b7a8c6;--ac:#ff6f91;--acs:#ff9fb7;--acl:#4a2536;--ok:#8fe0bc;--okl:#173a2b;--wn:#ffc98a;--wnl:#3f2c1c;--er:#ff9c85;--erl:#44251f;--vi:#a98cff;--bl:#8ea6e0;--sh:0 10px 30px rgba(0,0,0,.4)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15101b;--sf:#211a2b;--sf2:#33202f;--sk:#1a1422;--bd:#382c45;--tx:#f3ecf7;--mu:#b7a8c6;--ac:#ff6f91;--acs:#ff9fb7;--acl:#4a2536;--ok:#8fe0bc;--okl:#173a2b;--wn:#ffc98a;--wnl:#3f2c1c;--er:#ff9c85;--erl:#44251f;--vi:#a98cff;--bl:#8ea6e0;--sh:0 10px 30px rgba(0,0,0,.4)}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:600 15px/1.5 var(--fb);-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2,h3{font-family:var(--fd);font-weight:800;line-height:1.1;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 70px}
+.top{display:flex;align-items:center;gap:14px;padding:22px 0 18px;flex-wrap:wrap}
+.top img{width:44px;height:44px;border-radius:13px}
+.top h1{font-size:26px}.top small{display:block;color:var(--mu);font-size:13px;font-weight:700}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--ac);color:#fff;font:800 14px var(--fb);box-shadow:0 4px 14px rgba(201,48,90,.28)}
+html[data-theme="dark"] .btn,:root:not([data-theme="light"]) .btn{color:#1a0f1a}
+.btn.ghost,html[data-theme="dark"] .btn.ghost,:root:not([data-theme="light"]) .btn.ghost{background:var(--sf);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.btn[disabled]{opacity:.6;cursor:default}
+/* login */
+.login{max-width:420px;margin:12vh auto 0;background:var(--sf);border:1px solid var(--bd);border-radius:28px;padding:34px 30px;box-shadow:var(--sh);text-align:center}
+.login img{width:64px;height:64px;border-radius:19px;margin:0 auto 14px;display:block}
+.login h1{font-size:28px}.login p{color:var(--mu);margin:8px 0 20px;font-size:14px}
+.login input{width:100%;padding:14px 16px;border-radius:14px;border:2px solid var(--bd);background:var(--sk);color:var(--tx);font:700 16px var(--fb);margin-bottom:12px}
+.login input:focus{border-color:var(--ac)}
+.login .btn{width:100%;justify-content:center;padding:14px}
+.msg{min-height:22px;margin-top:12px;font-size:13.5px;font-weight:800;color:var(--er)}
+/* grade */
+.grid{display:grid;gap:18px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c6{grid-column:span 6}.c4{grid-column:span 4}.c3{grid-column:span 3}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:24px;padding:22px;box-shadow:var(--sh);min-width:0}
+.card h2{font-size:19px;margin-bottom:2px}.card .sub{color:var(--mu);font-size:13.5px;margin-bottom:14px}
+.kpi{display:flex;flex-direction:column;gap:2px}
+.kpi .l{font:800 12px var(--fb);letter-spacing:.07em;text-transform:uppercase;color:var(--mu)}
+.kpi .n{font:800 42px/1.05 var(--fd);font-variant-numeric:tabular-nums}
+.kpi .s{color:var(--mu);font-size:13px}
+.kpi.big .n{font-size:54px;color:var(--acs)}
+.pill{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:999px;font:800 12px var(--fb);background:var(--sk);color:var(--mu)}
+.pill.ok{background:var(--okl);color:var(--ok)}.pill.wn{background:var(--wnl);color:var(--wn)}.pill.er{background:var(--erl);color:var(--er)}
+.sec{font:800 13px var(--fb);letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin:30px 0 12px}
+/* gráfico de barras */
+.chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;align-items:end;height:150px;border-bottom:1px solid var(--bd);margin-top:6px}
+.bar{background:var(--acs);border-radius:5px 5px 2px 2px;min-height:3px;position:relative;opacity:.9}
+.bar:hover{opacity:1;outline:2px solid var(--tx)}
+.bar.vi{background:var(--vi)}.bar.bl{background:var(--bl)}.bar.z{background:var(--bd);opacity:1}
+.axis{display:flex;justify-content:space-between;color:var(--mu);font-size:11.5px;margin-top:6px}
+/* barras horizontais */
+.hb{display:grid;gap:11px}
+.hb .row{display:grid;grid-template-columns:130px minmax(0,1fr) 56px;gap:12px;align-items:center;font-size:14px}
+.hb .tr{height:12px;border-radius:999px;background:var(--sk);overflow:hidden}.hb .tr i{display:block;height:100%;border-radius:999px;background:var(--acs)}
+.hb .row b{text-align:right;font-variant-numeric:tabular-nums}
+.note{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--bd)}
+.note:last-child{border:0}.note b{display:block;font-size:14.5px}.note small{color:var(--mu);font-size:12.5px}
+.note input{width:140px;padding:9px 12px;border-radius:12px;border:2px solid var(--bd);background:var(--sk);color:var(--tx);font:700 15px var(--fb);text-align:right}
+.note input.wide{width:210px;text-align:left}
+.foot{margin-top:26px;color:var(--mu);font-size:12.5px}
+.err{background:var(--erl);color:var(--er);border-radius:16px;padding:14px 16px;font-weight:800;margin-bottom:16px}
+.skel{height:100px;border-radius:24px;background:linear-gradient(90deg,var(--sk),var(--sf),var(--sk));background-size:200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+[hidden]{display:none!important}
+@media (max-width:1000px){.c8,.c6,.c4,.c3{grid-column:span 12}.c3{grid-column:span 6}.hb .row{grid-template-columns:104px minmax(0,1fr) 50px}}
+@media (max-width:560px){.c3{grid-column:span 12}.kpi .n{font-size:36px}.note{grid-template-columns:1fr}.note input,.note input.wide{width:100%;text-align:left}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top" id="top" hidden>
+    <img src="../icons/icon.png" alt="">
+    <div><h1>Central do dono</h1><small id="stamp">carregando…</small></div>
+    <div class="sp"></div>
+    <button class="btn ghost" id="theme" type="button" aria-label="Trocar tema">☀︎ Tema</button>
+    <button class="btn ghost" id="refresh" type="button">↻ Atualizar</button>
+    <button class="btn" id="logout" type="button">Sair</button>
+  </header>
+
+  <main id="login" class="login">
+    <img src="../icons/icon.png" alt="">
+    <h1>Central do dono</h1>
+    <p>Área privada do Saudômetro. Só números gerais, sem nenhum conteúdo de casais ou turmas.</p>
+    <form id="form" autocomplete="off">
+      <input id="pw" type="password" placeholder="Senha" autocomplete="current-password" required>
+      <button class="btn" id="enter" type="submit">Entrar</button>
+    </form>
+    <div class="msg" id="msg" role="alert"></div>
+  </main>
+
+  <main id="dash" hidden>
+    <div id="alert"></div>
+    <div id="body"><div class="grid"><div class="skel c4"></div><div class="skel c4"></div><div class="skel c4"></div></div></div>
+    <p class="foot">Os números vêm direto do banco, sem mostrar nome, e-mail, humor, recados ou fotos de ninguém. A contagem de aparelhos é aproximada (um número aleatório por aparelho, que zera se a pessoa limpar os dados do navegador). Instalações da Play Store só aparecem no Play Console: digite no cartão "Números da Play Store" para guardar aqui.</p>
+  </main>
+</div>
+
+<script type="module">
+import { supabase, isConfigured } from "../js/supabaseClient.js";
+
+const $ = (s, r = document) => r.querySelector(s);
+const TOKEN = "saudometro-central-token";
+const fmt = (n) => new Intl.NumberFormat("pt-BR").format(Number(n) || 0);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const day = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
+let token = "";
+try { token = sessionStorage.getItem(TOKEN) || ""; } catch (e) { /* sem storage: pede senha de novo */ }
+
+// tema (claro/escuro/sistema) guardado só neste navegador
+try { const t = localStorage.getItem("saudometro-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+$("#theme").addEventListener("click", () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("saudometro-theme", next); } catch (e) {}
+});
+
+function showLogin(message = "") {
+  token = "";
+  try { sessionStorage.removeItem(TOKEN); } catch (e) {}
+  $("#login").hidden = false; $("#dash").hidden = true; $("#top").hidden = true;
+  $("#msg").textContent = message; $("#pw").value = "";
+  $("#pw").focus();
+}
+
+function bars(series, cls = "") {
+  const max = Math.max(1, ...series.map((p) => p.n));
+  return `<div class="chart" role="img" aria-label="Gráfico dos últimos ${series.length} dias">${series.map((p) => `<span class="bar ${p.n ? cls : "z"}" style="height:${p.n ? Math.max(4, (p.n / max) * 100) : 2}%" title="${day(p.day)}: ${fmt(p.n)}"></span>`).join("")}</div>
+  <div class="axis"><span>${day(series[0].day)}</span><span>máx. do dia: ${fmt(max)}</span><span>${day(series[series.length - 1].day)}</span></div>`;
+}
+function hbars(rows) {
+  const max = Math.max(1, ...rows.map((r) => r.n));
+  return `<div class="hb">${rows.map((r) => `<div class="row"><span>${esc(r.l)}</span><div class="tr"><i style="width:${Math.max(r.n ? 3 : 0, (r.n / max) * 100)}%"></i></div><b>${fmt(r.n)}</b></div>`).join("")}</div>`;
+}
+const kpi = (l, n, s = "", cls = "") => `<div class="card kpi ${cls}"><span class="l">${l}</span><span class="n">${fmt(n)}</span><span class="s">${s}</span></div>`;
+
+function render(d) {
+  const u = d.users, s = d.signups, c = d.couples, g = d.groups, a = d.active, dv = d.devices, r = d.retention, f = d.features_30d, h = d.health, n = d.notes || {};
+  const returned = pct(r.returned_7d, r.older_than_7d);
+  const noteVal = (k) => esc(n[k]?.value ?? "");
+  const playN = Number(n.play_installs?.value);
+  $("#stamp").textContent = `Atualizado às ${new Date(d.generated_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} · dados até ${day(d.today)}`;
+  $("#body").innerHTML = `
+  <div class="sec" style="margin-top:6px">Pessoas</div>
+  <div class="grid">
+    <div class="c3">${kpi("Pessoas com conta", u.total - u.anonymous, `${fmt(u.google)} entraram com Google${u.anonymous ? ` · ${fmt(u.anonymous)} contas antigas sem Google` : ""}`, "big")}</div>
+    <div class="c3">${kpi("Usaram hoje", a.today, `${fmt(a.d7)} nos últimos 7 dias`)}</div>
+    <div class="c3">${kpi("Usaram em 30 dias", a.d30, `${pct(a.d30, Math.max(1, u.total - u.anonymous))}% de quem tem conta`)}</div>
+    <div class="c3">${kpi("Voltaram na semana (%)", returned, `${fmt(r.returned_7d)} de ${fmt(r.older_than_7d)} que chegaram há mais de 7 dias`)}</div>
+  </div>
+
+  <div class="grid" style="margin-top:18px">
+    <div class="card c8"><h2>Novos cadastros por dia</h2><div class="sub">Últimos 30 dias · hoje ${fmt(s.today)} · 7 dias ${fmt(s.d7)} · 30 dias ${fmt(s.d30)}</div>${bars(s.daily)}</div>
+    <div class="card c4"><h2>Casais e turmas</h2><div class="sub">O que as pessoas criaram</div>
+      ${hbars([{ l: "Casais", n: c.total }, { l: "Casais completos", n: c.complete }, { l: "Turmas", n: g.total }, { l: "Pessoas em turmas", n: g.members }])}
+      <p class="sub" style="margin:12px 0 0">Novos em 7 dias: ${fmt(c.new_7d)} casais e ${fmt(g.new_7d)} turmas · turma média: ${String(g.avg_size).replace(".", ",")} pessoas</p></div>
+  </div>
+
+  <div class="grid" style="margin-top:18px">
+    <div class="card c12"><h2>Pessoas ativas por dia</h2><div class="sub">Quem abriu o app (casal) ou registrou humor ou saudade (turma)</div>${bars(a.daily, "vi")}</div>
+  </div>
+
+  <div class="sec">Aparelhos e downloads</div>
+  <div class="grid">
+    <div class="c3">${kpi("Aparelhos contados", dv.total, dv.since ? `desde ${day(dv.since)}` : "a contagem começa quando o app atualizar")}</div>
+    <div class="c3">${kpi("Novos em 7 dias", dv.new_7d, `${fmt(dv.new_30d)} em 30 dias`)}</div>
+    <div class="c3">${kpi("Instalados na tela inicial", dv.pwa, "app instalado pelo navegador")}</div>
+    <div class="c3">${kpi("Pela Play Store", dv.play, Number.isFinite(playN) && n.play_installs?.value !== "" ? `Play Console informa ${fmt(playN)}` : "abertos pelo app da loja")}</div>
+    <div class="card c6"><h2>De onde vêm os aparelhos</h2><div class="sub">Cada aparelho conta uma vez, pelo tipo mais forte (Play &gt; instalado &gt; navegador &gt; site)</div>
+      ${hbars([{ l: "Só visitaram o site", n: dv.site }, { l: "Abriram no navegador", n: dv.navegador }, { l: "Instalados", n: dv.pwa }, { l: "Play Store", n: dv.play }])}
+      <p class="sub" style="margin:12px 0 0">Ativos nos últimos 7 dias: ${fmt(dv.active_7d)} aparelhos</p></div>
+    <div class="card c6"><h2>Aparelhos novos por dia</h2><div class="sub">Últimos 30 dias</div>${bars(dv.daily_new, "bl")}</div>
+    <div class="card c12"><h2>Números da Play Store</h2><div class="sub">O Google só mostra isso no Play Console. Digite aqui e fica guardado (salva ao sair do campo).</div>
+      <div class="note"><div><b>Instalações na Play Store</b><small>Painel do Play Console &gt; Estatísticas</small></div><input data-note="play_installs" inputmode="numeric" value="${noteVal("play_installs")}" placeholder="0"></div>
+      <div class="note"><div><b>Testadores no teste fechado</b><small>Meta: pelo menos 12 (ideal 20) por 14 dias</small></div><input data-note="play_testers" inputmode="numeric" value="${noteVal("play_testers")}" placeholder="0"></div>
+      <div class="note"><div><b>Situação do lançamento</b><small>Ex.: "teste fechado, dia 6 de 14"</small></div><input class="wide" data-note="play_status" value="${noteVal("play_status")}" placeholder="escreva aqui"></div></div>
+  </div>
+
+  <div class="sec">Uso dos recursos · últimos 30 dias</div>
+  <div class="grid">
+    <div class="card c8"><h2>O que mais é usado</h2><div class="sub">Quantas vezes cada coisa foi feita (casais e turmas juntos)</div>
+      ${hbars([{ l: "Humor do dia", n: f.humor }, { l: "Termômetro", n: f.saudade }, { l: "Recadinhos", n: f.recados }, { l: "Encontros e rolês", n: f.encontros }, { l: "Desafios", n: f.desafios }, { l: "Mimos resgatados", n: f.mimos }])}</div>
+    <div class="card c4"><h2>Saúde e planos</h2><div class="sub">Problemas e assinaturas</div>
+      <div class="note"><div><b>Erros dos últimos 7 dias</b><small>${fmt(h.errors_people_7d)} pessoa(s) afetada(s)</small></div><span class="pill ${h.errors_7d === 0 ? "ok" : h.errors_7d < 20 ? "wn" : "er"}">${fmt(h.errors_7d)}</span></div>
+      <div class="note"><div><b>Denúncias (30 dias)</b><small>Conteúdo denunciado nas turmas</small></div><span class="pill ${h.reports_30d === 0 ? "ok" : "wn"}">${fmt(h.reports_30d)}</span></div>
+      <div class="note"><div><b>Assinantes</b><small>Planos pagos ativos</small></div><span class="pill ${d.plans.paid ? "ok" : ""}">${fmt(d.plans.paid)}</span></div></div>
+  </div>`;
+  document.querySelectorAll("[data-note]").forEach((inp) => {
+    inp.addEventListener("change", async () => {
+      inp.disabled = true;
+      const { error } = await supabase.rpc("central_set_note", { p_token: token, p_name: inp.dataset.note, p_value: inp.value.trim() });
+      inp.disabled = false;
+      if (error) { if (/sessao/i.test(error.message)) return showLogin("Sessão expirada. Entre de novo."); inp.style.borderColor = "var(--er)"; }
+      else { inp.style.borderColor = "var(--ok)"; load(true); }
+    });
+  });
+}
+
+async function load(silent = false) {
+  if (!silent) $("#body").innerHTML = `<div class="grid"><div class="skel c4"></div><div class="skel c4"></div><div class="skel c4"></div></div>`;
+  $("#alert").innerHTML = "";
+  const { data, error } = await supabase.rpc("central_overview", { p_token: token });
+  if (error) {
+    if (/sessao/i.test(error.message || "")) return showLogin("Sessão expirada. Entre de novo.");
+    if (/central_overview|function/i.test(error.message || "")) $("#alert").innerHTML = `<div class="err">A Central ainda não foi ativada no banco. Rode o arquivo supabase/migration_central_dono.sql no Supabase.</div>`;
+    else $("#alert").innerHTML = `<div class="err">Não deu para carregar: ${esc(error.message)}</div>`;
+    return;
+  }
+  render(data);
+}
+
+function showDash() {
+  $("#login").hidden = true; $("#dash").hidden = false; $("#top").hidden = false;
+  load();
+}
+
+$("#form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!isConfigured) { $("#msg").textContent = "App sem conexão com o banco."; return; }
+  const btn = $("#enter"); btn.disabled = true; $("#msg").textContent = "";
+  try {
+    const { data, error } = await supabase.rpc("central_login", { p_pw: $("#pw").value });
+    if (error) {
+      $("#msg").textContent = /central_login|function/i.test(error.message || "") ? "A Central ainda não foi ativada no banco." : "Não deu para entrar agora. Tente de novo.";
+    } else if (!data?.ok) {
+      $("#msg").textContent = data?.message || "Senha incorreta.";
+    } else {
+      token = data.token;
+      try { sessionStorage.setItem(TOKEN, token); } catch (err) {}
+      $("#pw").value = "";
+      showDash();
+    }
+  } finally { btn.disabled = false; }
+});
+$("#refresh").addEventListener("click", () => load());
+$("#logout").addEventListener("click", async () => {
+  try { await supabase.rpc("central_logout", { p_token: token }); } catch (e) {}
+  showLogin("Você saiu.");
+});
+
+if (token) showDash(); else $("#pw").focus();
+</script>
+</body>
+</html>

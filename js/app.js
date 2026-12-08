@@ -9,6 +9,7 @@ import * as gameRooms from "./gameRooms.js";
 import { unseenChangelogFor, markChangelogSeen } from "./changelog.js";
 import { FRIEND_PERKS, FRIEND_PERK_BY_ID, FRIEND_PERK_CATEGORIES } from "./friendsPerks.js";
 import * as db from "./db.js";
+import { trackDevice } from "./device.js";
 import { MOODS, MOOD_BY_ID, PARTNER_MOODS, PARTNER_MOOD_BY_ID, GENERAL_MOODS, PARTNER_PICKER, TALK_OPTIONS, TALK_BY_ID } from "./moods.js";
 import { weekIndexSince, questionForWeek } from "./questions.js";
 import { dayIndexSince, challengeForDay, friendChallengeForDay } from "./challenges.js";
@@ -184,6 +185,7 @@ function showBootError(e) {
 
 async function boot() {
   watchForAppUpdates();
+  trackDevice(); // contagem anônima de aparelhos (só números, ver js/device.js)
   sbgSyncPending().catch(() => {}); // aproveita que abriu o app com internet pra tentar salvar vitórias do jogo que ficaram pendentes offline
   if (!isConfigured) {
     $("#screen-setup").style.display = "flex";
