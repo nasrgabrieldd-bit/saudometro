@@ -4917,15 +4917,17 @@ async function renderHome() {
   const pct = Math.min(100, Math.round((happened / Math.max(1, target)) * 100));
 
   const today = new Date();
-  const upcoming = await findNextUpcoming(today);
-
   const weekStart = mondayOfWeek(today);
   const weekEnd = addDays(weekStart, 6);
-  const weekEntries = await encountersInRange(weekStart, weekEnd);
+  // consultas independentes em paralelo (antes rodavam uma depois da outra)
+  const [upcoming, weekEntries, rechargePeriod] = await Promise.all([
+    findNextUpcoming(today),
+    encountersInRange(weekStart, weekEnd),
+    feat("recharge") ? db.getLatestRechargePeriod(State.coupleId).catch(() => null) : Promise.resolve(null),
+  ]);
   // só conta como "resolvido" o que já tá confirmado — um convite pendente não desliga o lembrete
   const weekHasSomething = weekEntries.some((e) => e.status === "aconteceu" || e.status === "confirmado" || e.status === "agendado");
 
-  const rechargePeriod = feat("recharge") ? await db.getLatestRechargePeriod(State.coupleId).catch(() => null) : null;
   State.rechargePeriod = rechargePeriod;
 
   const partnerRecentMood = recentMoods.filter((m) => m.role !== State.role).sort((a, b) => a.day < b.day ? 1 : -1)[0];
@@ -5282,8 +5284,8 @@ function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDat
 
 async function encountersInRange(start, end) {
   const months = new Set([monthKey(start), monthKey(end)]);
-  let all = [];
-  for (const mk of months) all = all.concat(await db.listEncountersForMonth(State.coupleId, mk));
+  const lists = await Promise.all([...months].map((mk) => db.listEncountersForMonth(State.coupleId, mk)));
+  const all = lists.flat();
   return all.filter((e) => {
     const s = parseISODate(e.start_date);
     const en = e.end_date ? parseISODate(e.end_date) : s;
