@@ -240,6 +240,7 @@ $("#form").addEventListener("submit", async (e) => {
     } else {
       token = data.token;
       try { sessionStorage.setItem(TOKEN, token); } catch (err) {}
+      try { localStorage.setItem("saudometro-dono", "1"); } catch (err) {} // faz o atalho aparecer nos Ajustes deste navegador
       $("#pw").value = "";
       showDash();
     }
