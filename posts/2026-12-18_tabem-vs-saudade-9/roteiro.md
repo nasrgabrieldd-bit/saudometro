@@ -1,4 +1,4 @@
-# Reels 1 — "tô bem" vs 3 de 10
+# Reels 1 — "tô bem" vs saudade 9
 
 - **Data/dia:** sexta, 18/12/2026 (rascunho, nada agendado)
 - **Duração:** 18 s · **Formato:** 1080×1920 (texto importante dentro da área central 1080×1350)
@@ -6,16 +6,19 @@
 - **Voz `{{REELS_VOZ}}`:** proposta = só texto na tela, sem narração (ainda precisa de confirmação)
 - **Áudio:** sem música; só efeitos curtos (clique de carimbo, "pop" de mensagem, "tic" do termômetro). Nada de áudio de terceiros.
 - **Chamada única:** "manda pro seu par"
-- **Dados:** nomes e números fictícios (Bia e Léo, 3 de 10, 9 de 10)
+- **Dados:** nomes e números fictícios (Bia e Léo, humor Cansado, saudade 9 de 10)
 
 | # | Tempo | Cena | Texto na tela |
 |---|-------|------|---------------|
 | 1 | 0–2 s | **Gancho.** Fundo de dossiê, pasta cai na tela, carimbo "CASO Nº 1" bate. Capi (oi) espia pela pasta. | ele disse: "tô bem." |
 | 2 | 2–5 s | Conversa recriada: Bia "tudo certo?" → Léo "tô bem". Selo "evidência A". | evidência A |
-| 3 | 5–9 s | Tela do app (recriada em HTML): humor do dia do Léo = 3 de 10. Capi brava de mentirinha ao lado. | evidência B: o humor do dia dele marcou 3 de 10 |
-| 4 | 9–13 s | Termômetro de saudade sobe até 9. Capi apaixonada. | e o termômetro de saudade: 9 |
-| 5 | 13–16 s | Bia manda um recado carinhoso: "quer falar disso? sem pressa." Carimbo "CASO ABERTO PRA CONVERSA". | ninguém cobrou nada. só abriu a conversa. |
+| 3 | 5–9 s | Tela REAL do app (print `telas-app/01_hoje_humor-e-saudade.png`): card "Como vocês estão hoje" com Léo **Cansado**, "com você: Com saudade". Capi brava de mentirinha ao lado. | evidência B: o humor do dia dele: cansado |
+| 4 | 9–13 s | Zoom no termômetro do mesmo print: barra do Léo sobe até **9** ("Quase pegando um ônibus"). Capi apaixonada. | e a saudade dele: 9 de 10 |
+| 5 | 13–16 s | Tela real de Recados (`03_recados-e-desafio.png`): Bia toca em "Mandar recadinho" e escreve "quer falar disso? sem pressa." Carimbo "CASO ABERTO PRA CONVERSA". | ninguém cobrou nada. só abriu a conversa. |
 | 6 | 16–18 s | Logo Saudômetro (rosa) + assinatura. | manda pro seu par · Fale o que sente. |
+
+## Telas reais do app
+Prints em `telas-app/` (390×844 @2x, dados fictícios: Bia e Léo). Entram no vídeo SEM alteração; o Codex só faz a moldura/cenário em volta. Para refazer os prints: `harness/` (mock do banco + Playwright).
 
 ## Regras checadas
 Ri da situação, nunca da pessoa · sem culpa/cobrança · sem promessa de resultado · sem "sem anúncios" · sem preço · só Capi 3D oficial (poses `oi`, `brava`, `apaixonada` de `img/capi/`) · sem marca/música de terceiros.
