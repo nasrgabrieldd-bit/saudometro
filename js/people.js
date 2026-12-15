@@ -77,8 +77,8 @@ export function goalTarget() {
 }
 
 // cards da tela inicial: os antigos ficam ligados por padrão; os novos (humor, dias juntos, data especial) só se o casal ligar
-export const HOME_WIDGETS = ["kiss", "moodstrip", "goal", "next", "recharge", "mood", "together", "special", "checklist"];
-const OPT_IN_WIDGETS = ["mood", "together", "special", "checklist"];
+export const HOME_WIDGETS = ["kiss", "moodstrip", "goal", "next", "recharge", "mood", "together", "special", "checklist", "visit"];
+const OPT_IN_WIDGETS = ["mood", "together", "special", "checklist", "visit"];
 
 export function featOn(key) {
   return settings?.features?.[key] === true;
@@ -97,6 +97,12 @@ export function homeOrder() {
 
 export function togetherSince() {
   const v = settings?.features?.together_since;
+  return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+}
+
+// dia em que o casal vai se ver de novo (contagem regressiva, para quem namora à distância)
+export function visitDate() {
+  const v = settings?.features?.visit_date;
   return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
 }
 

@@ -32,7 +32,7 @@ import { pickVitrine, vitrineHTML, wireVitrine, perkThumbHTML, slideHTML } from 
 import { saudadeLabel, saudadeAverage, thermoBarHTML, lastDays, saudadeSeries, saudadeStats, saudadeChartHTML, saudadeStatsHTML, saudadeDayDetailHTML } from "./saudade.js";
 import { buildCards, canvasToBlob, shareOrDownload } from "./bookCards.js";
 import qrcode from "./vendor/qrcode.js";
-import { nameOf, genderOf, emojiOf, gen, genMixed, cleanName, setPeopleSettings, defaultEmojis, legacyPeople, feat, goalTarget, HOME_WIDGETS, homeOrder, homeWidgetOn, togetherSince, coinRule, luckyOn, perkHidden, COIN_DEFAULTS } from "./people.js";
+import { nameOf, genderOf, emojiOf, gen, genMixed, cleanName, setPeopleSettings, defaultEmojis, legacyPeople, feat, goalTarget, HOME_WIDGETS, homeOrder, homeWidgetOn, togetherSince, visitDate, coinRule, luckyOn, perkHidden, COIN_DEFAULTS } from "./people.js";
 import {
   toISODate, monthKey, parseISODate, addDays, addMonths, startOfMonth,
   daysInMonth, mondayIndex, mondayOfWeek, humanDateLong,
@@ -5002,6 +5002,7 @@ async function renderHome() {
     </div>` : "";
   html.mood = isV2() ? "" : todayMoodCardHTML(recentMoods, todayStr);
   html.together = togetherCardHTML();
+  html.visit = visitCardHTML();
   html.special = specialCardHTML(nextSpecial);
   html.checklist = checklistNotes ? checklistCardHTML({
     mood: recentMoods.some((m) => m.role === State.role && m.day === todayStr),
@@ -5067,6 +5068,7 @@ ${(() => {
   $("#btn-home-month-next")?.addEventListener("click", () => { State.homeMonth = addMonths(State.homeMonth, 1); renderHome(); });
   $("#today-mood-card")?.addEventListener("click", () => setActiveTab("mood"));
   $("#together-card")?.addEventListener("click", openTogetherModal);
+  $("#visit-card")?.addEventListener("click", openVisitModal);
   $("#special-card")?.addEventListener("click", () => setActiveTab("calendar"));
   view.querySelectorAll(".checklist-row").forEach((btn) => {
     btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
@@ -10207,8 +10209,23 @@ const HOME_META = {
   mood: { t: "Humor de hoje", d: "Como cada um está hoje", nw: true },
   together: { t: "Dias juntos", d: "Contador desde a data que vocês escolherem", nw: true },
   special: { t: "Próxima data especial", d: "Aniversário de namoro e outras datas que vocês criaram", nw: true },
+  visit: { t: "Dias até nos vermos", d: "Contagem regressiva até o próximo encontro, pra quem namora à distância", nw: true },
   checklist: { t: "Checklist do dia", d: "O que você já fez hoje: humor, recadinho e desafio do dia", nw: true },
 };
+
+// receitas prontas da tela Personalizar: ligam e desligam o que combina com cada fase
+const PZ_RECIPES = [
+  { id: "dist", t: "✈️ À distância", d: "Contagem até se verem, humor e saudade em destaque.",
+    on: { visit: true, mood: true, moodstrip: true, miss: true, next: true, together: true, kiss: false, recharge: false, goal: false } },
+  { id: "juntos", t: "🏠 Moramos juntos", d: "Sem cronômetro de beijo nem meta de encontros; foco em humor, datas e checklist.",
+    on: { mood: true, together: true, special: true, checklist: true, visit: false, kiss: false, goal: false, next: false, recharge: false, miss: false } },
+  { id: "perto", t: "🚲 Separados, mas perto", d: "Encontros e meta do mês ligados, sem contagem de viagem.",
+    on: { kiss: true, goal: true, next: true, mood: true, miss: true, visit: false, recharge: false } },
+  { id: "comeco", t: "🌱 Começo de namoro", d: "Dias juntos, datas especiais e desafio do dia.",
+    on: { together: true, special: true, mood: true, daily: true, kiss: true, goal: false, recharge: false, visit: false } },
+  { id: "noivado", t: "💍 Noivado / casamento", d: "Dias juntos, datas especiais, checklist e próximo encontro.",
+    on: { together: true, special: true, checklist: true, mood: true, next: true, kiss: false, goal: false, recharge: false, visit: false } },
+];
 
 const FEATURE_LIST = [
   { k: "miss", g: "Recados e brincadeiras", t: "Saudade", d: "Encontro de saudade no calendário e mensagens de saudade" },
@@ -10254,6 +10271,56 @@ function togetherCardHTML() {
       <div style="font-family:var(--font-display); font-size:36px; font-weight:800; color:var(--accent-strong); line-height:1.2;">${days.toLocaleString("pt-BR")}</div>
       <div class="card-sub" style="margin-bottom:0;">${parts ? `${parts} · ` : ""}desde ${parseISODate(since).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })}</div>
     </div>`;
+}
+
+function visitCardHTML() {
+  const v = visitDate();
+  const left = v ? Math.round((parseISODate(v) - startOfDay(new Date())) / 86400000) : null;
+  if (v == null || left < 0) {
+    return `
+      <div class="card" id="visit-card" style="cursor:pointer; text-align:center;">
+        <div class="card-title" style="font-size:15px;">✈️ Dias até nos vermos</div>
+        <div class="card-sub" style="margin-bottom:0;">Toque pra escolher o dia do próximo encontro.</div>
+      </div>`;
+  }
+  return `
+    <div class="card" id="visit-card" style="cursor:pointer; text-align:center;">
+      <div class="card-title" style="font-size:15px;">✈️ Dias até nos vermos</div>
+      <div style="font-family:var(--font-display); font-size:36px; font-weight:800; color:var(--accent-strong); line-height:1.2;">${left === 0 ? "É hoje!" : left.toLocaleString("pt-BR")}</div>
+      <div class="card-sub" style="margin-bottom:0;">${left === 0 ? "Aproveitem muito" : left === 1 ? "falta 1 dia" : "dias"} · ${parseISODate(v).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })}</div>
+    </div>`;
+}
+
+function openVisitModal() {
+  const today = todayISO();
+  openModal(`
+    <h3 class="modal-title">✈️ Dias até nos vermos</h3>
+    <label class="field-label">Vamos nos ver em</label>
+    <input type="date" id="visit-date" value="${visitDate() || ""}" min="${today}" />
+    <p class="error-text" id="visit-err"></p>
+    <button class="btn btn-primary btn-block" style="margin-top:14px;" id="visit-save">Salvar</button>
+    ${visitDate() ? `<button class="btn btn-ghost btn-block" style="margin-top:6px;" id="visit-clear">Remover a data</button>` : ""}
+  `);
+  const save = async (value) => {
+    setBusy("#visit-save", true);
+    try {
+      State.settings = await db.updateCoupleFeatures(State.coupleId, (f) => ({
+        ...f, visit_date: value, last_editor: State.role, last_edit_at: new Date().toISOString(),
+      }));
+      setPeopleSettings(State.settings);
+      closeModal();
+      renderActiveTab();
+    } catch (e) {
+      $("#visit-err").textContent = "Não deu: " + (e.message || e);
+      setBusy("#visit-save", false);
+    }
+  };
+  $("#visit-save").addEventListener("click", () => {
+    const v = $("#visit-date").value;
+    if (!v || v < today) { $("#visit-err").textContent = "Escolha uma data a partir de hoje."; return; }
+    save(v);
+  });
+  $("#visit-clear")?.addEventListener("click", () => save(null));
 }
 
 function openTogetherModal() {
@@ -10379,6 +10446,7 @@ function openPersonalizeModal() {
   let order = homeOrder();
   let goal = goalTarget();
   let since = togetherSince() || "";
+  let visit = visitDate() || "";
   const today = todayISO();
   const rules = {};
   RULE_LIST.forEach((r) => { rules[r.k] = coinRule(r.k); });
@@ -10401,6 +10469,11 @@ function openPersonalizeModal() {
              <label class="hint-text" for="pz-since" style="margin:0;">Estamos juntos desde</label>
              <input type="date" id="pz-since" value="${since}" max="${today}" style="width:auto; flex:1; min-width:150px;" />
            </div>` : "";
+      const visitRow = id === "visit" && cur.visit
+        ? `<div style="padding:8px 0 4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+             <label class="hint-text" for="pz-visit" style="margin:0;">Vamos nos ver em</label>
+             <input type="date" id="pz-visit" value="${visit}" min="${today}" style="width:auto; flex:1; min-width:150px;" />
+           </div>` : "";
       return `
         <div style="border-bottom:1px solid var(--border);">
           <div class="switch-row" style="padding:8px 0;">
@@ -10415,7 +10488,7 @@ function openPersonalizeModal() {
             ${stepper}
             ${switchHTML(id, m.t)}
           </div>
-          ${together}
+          ${together}${visitRow}
         </div>`;
     }).join("");
 
@@ -10481,6 +10554,7 @@ function openPersonalizeModal() {
       paint();
     }));
     $("#pz-since")?.addEventListener("change", (e) => { since = e.target.value; });
+    $("#pz-visit")?.addEventListener("change", (e) => { visit = e.target.value; });
     list.querySelectorAll("[data-rule]").forEach((b) => b.addEventListener("click", () => {
       const k = b.dataset.rule, r = RULE_LIST.find((x) => x.k === k);
       rules[k] = Math.min(r.max || 20, Math.max(0, rules[k] + parseInt(b.dataset.rd, 10)));
@@ -10503,24 +10577,30 @@ function openPersonalizeModal() {
   openModal(`
     <h3 class="modal-title">🎛️ Personalizar nosso app</h3>
     <p class="card-sub">Ligue só o que faz sentido pra vocês e escolha a ordem da tela inicial. Qualquer um dos dois pode mudar, e o outro é avisado. Nada do que já foi registrado é apagado.</p>
-    <button type="button" class="btn btn-ghost btn-sm" id="pz-live-together">Atalho: moramos juntos</button>
+    <p class="hint-text" style="margin:10px 0 6px;"><strong>Comece por aqui:</strong> escolha como vocês vivem e a gente já liga o que combina. Depois dá pra ajustar item por item.</p>
+    <div id="pz-recipes" style="display:flex; flex-wrap:wrap; gap:6px;">
+      ${PZ_RECIPES.map((r) => `<button type="button" class="btn btn-secondary btn-sm" data-recipe="${r.id}" title="${r.d}">${r.t}</button>`).join("")}
+    </div>
+    <p class="hint-text" id="pz-recipe-note" style="margin:6px 0 0;"></p>
     <div id="pz-list"></div>
     <p class="error-text" id="pz-err"></p>
     <button class="btn btn-primary btn-block" style="margin-top:16px;" id="pz-save">Salvar</button>
   `);
   paint();
-  $("#pz-live-together").addEventListener("click", () => {
-    ["kiss", "goal", "next", "recharge", "miss"].forEach((k) => { cur[k] = false; });
-    cur.mood = true;
+  $("#pz-recipes").querySelectorAll("[data-recipe]").forEach((b) => b.addEventListener("click", () => {
+    const r = PZ_RECIPES.find((x) => x.id === b.dataset.recipe);
+    Object.assign(cur, r.on);
+    $("#pz-recipe-note").textContent = r.d + " Confira abaixo e toque em Salvar.";
     paint();
-  });
+  }));
   $("#pz-save").addEventListener("click", async () => {
     if (since && since > today) { $("#pz-err").textContent = "A data de início precisa já ter passado."; return; }
+    if (cur.visit && visit && visit < today) { $("#pz-err").textContent = "A data do encontro precisa ser de hoje em diante."; return; }
     setBusy("#pz-save", true);
     try {
       const goalChanged = goal !== goalTarget();
       State.settings = await db.updateCoupleFeatures(State.coupleId, (f) => ({
-        ...f, ...cur, home_order: order, together_since: since || null, goal_target: goal,
+        ...f, ...cur, home_order: order, together_since: since || null, visit_date: visit || null, goal_target: goal,
         coin_rules: { ...rules, lucky }, perks_off: [...perksOff],
         last_editor: State.role, last_edit_at: new Date().toISOString(),
       }));
