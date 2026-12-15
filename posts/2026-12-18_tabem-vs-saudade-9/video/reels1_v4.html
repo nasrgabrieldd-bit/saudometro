@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Reels 1 v4 · propaganda narrada</title>
+<style>
+@font-face{font-family:B;src:url(../../../fonts/bricolage-latin.woff2);font-weight:200 800}
+@font-face{font-family:D;src:url(../../../fonts/dmsans-latin.woff2);font-weight:100 900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#FFF5EB}
+#stage{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden;font-family:D;color:#1A1730}
+.a{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform,opacity}
+img{display:block}
+.fita{position:absolute;opacity:.92}
+/* textos */
+.tag{background:#1A1730;color:#FFF5EB;font:800 54px/1 B;padding:16px 28px 18px;border-radius:8px;letter-spacing:.5px;white-space:nowrap}
+.head{background:#FFFDF8;color:#1A1730;font:800 82px/1.02 B;padding:24px 34px 28px;border-radius:6px;box-shadow:0 12px 0 rgba(26,23,48,.10);white-space:nowrap;letter-spacing:-1px}
+.head em{font-style:normal;color:#D63A62}
+.stamp{color:#D63A62;background:rgba(255,253,248,.94);border:10px solid #D63A62;border-radius:12px;font:800 70px/1 B;letter-spacing:4px;padding:16px 30px 20px;text-align:center;white-space:nowrap;box-shadow:0 10px 24px rgba(26,23,48,.16)}
+/* ficha do gancho */
+#ficha{width:800px;background:#FFFDF8;padding:70px 64px 80px;box-shadow:0 18px 40px rgba(26,23,48,.18)}
+#ficha .p1{font:600 62px D;color:#1A1730}
+#ficha .p2{font:800 168px/1 B;letter-spacing:-6px;margin-top:14px;white-space:nowrap}
+#ficha .p2 i{font-style:normal;color:#D63A62}
+/* chat recriado (genérico, fictício) */
+.quando{font:600 34px D;color:#6B6880;text-align:center;width:748px}
+.nome{font:700 34px D;color:#6B6880;margin-bottom:10px}
+.bolha{font:600 68px/1.1 D;padding:28px 44px 32px;border-radius:46px}
+.bia{background:#fff;border:4px solid #1A1730;border-bottom-left-radius:10px}
+.leo{background:#D63A62;color:#FFF5EB;border-bottom-right-radius:10px;font-size:84px}
+/* celulares */
+.fone{width:1000px;height:1250px}
+.janela{position:absolute;left:0;top:0;width:1000px;height:1250px;background:#F3F2F7;
+  -webkit-mask-size:100% 100%;mask-size:100% 100%}
+#jr{-webkit-mask-image:url(assets/sm001_cena3_celular_reto_janela.png);mask-image:url(assets/sm001_cena3_celular_reto_janela.png)}
+#jp{-webkit-mask-image:url(assets/sm001_cena3_celular_reto_janela.png);mask-image:url(assets/sm001_cena3_celular_reto_janela.png)}
+#jm2{-webkit-mask-image:url(assets/sm001_cena3_celular_reto_janela.png);mask-image:url(assets/sm001_cena3_celular_reto_janela.png)}
+#jm{-webkit-mask-image:url(assets/sm001_cena3_celular_mao_janela.png);mask-image:url(assets/sm001_cena3_celular_mao_janela.png)}
+.print{position:absolute;left:0;top:0;width:780px;height:1688px;transform-origin:0 0}
+.print>img{width:780px;height:1688px}
+/* lupa */
+#lente{position:absolute;border-radius:50%;overflow:hidden;background:#F3F2F7}
+#lente img{position:absolute;transform-origin:0 0;width:780px;height:1688px}
+/* termômetro decorativo */
+#termo{width:366px;height:500px}
+#termo .fill{position:absolute;background:#D63A62}
+.contador{font:800 230px/0.9 B;color:#D63A62;letter-spacing:-8px;white-space:nowrap}
+.contador small{font:800 76px B;color:#1A1730;letter-spacing:-1px;margin-left:12px}
+/* bilhete */
+#bilhete{width:540px;background:#FFFDF8;padding:46px 44px 50px;box-shadow:0 16px 34px rgba(26,23,48,.22)}
+#bilhete .de{font:700 30px D;color:#D63A62;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+#bilhete .msg{font:600 58px/1.12 D}
+/* tap */
+#tap{width:120px;height:120px;border-radius:50%;border:8px solid #D63A62;background:rgba(214,58,98,.18)}
+/* final */
+#icone{width:300px;height:300px;border-radius:72px;overflow:hidden;box-shadow:0 20px 40px rgba(26,23,48,.22)}
+#icone img{width:300px;height:300px}
+.marca{font:800 132px/1 B;color:#D63A62;letter-spacing:-4px;text-align:center;width:1080px}
+.cta{font:700 64px D;color:#1A1730;text-align:center;width:1080px}
+.sig{font:800 104px/1 B;color:#1A1730;text-align:center;width:1080px;letter-spacing:-3px}
+.sig em{font-style:normal;color:#D63A62}
+</style></head><body>
+<div id="stage">
+  <img class="a" id="bg" src="assets/codex_v2/sm001_g00_abertura.png" style="width:1080px;height:1920px">
+
+  <!-- CENAS 1 e 2: dossiê -->
+  <div class="a" id="dossie" style="width:1080px;height:1920px">
+    <img class="a" id="pasta" src="assets/codex_v2/sm001_cena1_pasta.png" style="width:940px;left:70px;top:430px">
+    <div class="a" id="ficha" style="left:140px;top:700px">
+      <img class="fita" src="assets/fita1.png" style="width:240px;left:-70px;top:-40px;transform:rotate(-28deg)">
+      <img class="fita" src="assets/fita3.png" style="width:240px;right:-70px;top:-40px;transform:rotate(26deg)">
+      <div class="p1">ele disse:</div>
+      <div class="p2"><i>“</i>tô bem.<i>”</i></div>
+    </div>
+    <div class="a stamp" id="stamp1" style="left:520px;top:520px">CASO Nº 1</div>
+    <img class="a" id="capiOi" src="assets/oi.webp" style="width:310px;left:740px;top:1290px">
+
+    <div class="a" id="cartao" style="left:150px;top:640px;width:780px;height:660px;background:#FFFDF8;border-radius:10px;box-shadow:0 18px 40px rgba(26,23,48,.18)">
+      <img class="fita" src="assets/fita1.png" style="width:230px;left:-60px;top:-34px;transform:rotate(-24deg)">
+      <img class="fita" src="assets/fita3.png" style="width:230px;right:-60px;bottom:-30px;transform:rotate(-20deg)">
+    </div>
+    <div class="a quando" id="quando" style="left:166px;top:690px">ontem, 22:41</div>
+    <div class="a" id="bBia" style="left:210px;top:760px"><div class="nome">Bia</div><div class="bolha bia">tudo certo?</div></div>
+    <div class="a" id="bLeo" style="left:530px;top:1010px;text-align:right"><div class="nome">Léo</div><div class="bolha leo">tô bem</div></div>
+    <img class="a" id="circ2" src="assets/codex_v2/sm001_recorte_circulo.png" style="width:600px;left:440px;top:1035px">
+    <img class="a" id="clipe2" src="assets/clipes2.png" style="width:100px;left:800px;top:585px">
+  </div>
+  <div class="a tag" id="tagA" style="left:90px;top:300px">evidência A</div>
+
+  <!-- CENAS 3 e 4: celular reto com o print real 01 -->
+  <div class="a" id="cam" style="width:1080px;height:1920px;transform-origin:0 0">
+    <div class="a" id="foneR" style="left:40px;top:380px;width:1000px;height:1250px">
+      <div class="janela" id="jr">
+        <div class="print" style="left:257px;top:120px;transform:scale(0.623077)">
+          <img src="../telas-app/01_hoje_humor-e-saudade.png">
+          <img class="a" id="circ3" src="assets/codex_v2/sm001_recorte_circulo.png" style="width:440px;left:368px;top:420px;height:320px">
+        </div>
+      </div>
+      <img class="fone" src="assets/codex_v2/sm001_cena3_celular_reto.png" style="position:absolute;left:0;top:0">
+    </div>
+  </div>
+  <div class="a" id="lupa" style="width:600px;height:750px">
+    <div id="lente" style="left:33px;top:63px;width:344px;height:344px"><img src="../telas-app/01_hoje_humor-e-saudade.png" id="lenteImg"></div>
+    <img src="assets/codex_v2/sm001_cena4_lupa.png" style="position:absolute;left:0;top:0;width:600px;height:750px">
+  </div>
+  <div class="a" id="folha" style="left:-40px;top:1080px;width:1160px;height:1000px;background:#FFFDF8;box-shadow:0 -14px 34px rgba(26,23,48,.18)">
+    <img class="fita" src="assets/fita4.png" style="width:250px;left:140px;top:-50px;transform:rotate(-6deg)">
+    <img class="fita" src="assets/fita2.png" style="width:250px;left:780px;top:-46px;transform:rotate(5deg)">
+  </div>
+  <div class="a" id="termo" style="left:60px;top:1120px">
+    <div class="fill" id="bulbo"></div><div class="fill" id="coluna"></div>
+    <img src="assets/codex_v2/sm001_recorte_termometro.png" style="position:absolute;left:0;top:0;width:366px;height:500px">
+  </div>
+  <div class="a contador" id="contador" style="left:350px;top:1250px"><span id="num">0</span><small>de 10</small></div>
+  <img class="a" id="capiBrava" src="assets/cafe.webp" style="width:280px;left:770px;top:1340px">
+  <img class="a" id="capiApx" src="assets/apaixonada.webp" style="width:290px;left:760px;top:1300px">
+  <div class="a tag" id="tagB" style="left:90px;top:300px">evidência B</div>
+  <div class="a head" id="head3" style="left:90px;top:400px">o humor do dia dele:<br><em id="cansado">cansado</em></div>
+  <div class="a head" id="head4" style="left:90px;top:330px">e a saudade dele:</div>
+
+  <!-- CENA 5: celular na mão com o print real 03 -->
+  <div class="a" id="foneM" style="left:40px;top:400px;width:1000px;height:1250px;transform-origin:50% 100%">
+    <div style="position:absolute;left:0;top:0;width:1000px;height:1250px;transform:rotate(-5deg);transform-origin:500px 625px">
+      <div class="janela" id="jm2">
+        <div class="print" style="left:257px;top:120px;transform:scale(0.623077)"><img src="../telas-app/03_recados-e-desafio.png"></div>
+      </div>
+      <img class="fone" src="assets/codex_v2/sm001_cena3_celular_reto.png" style="position:absolute;left:0;top:0">
+    </div>
+  </div>
+  <div class="a" id="tap" style="left:492px;top:1102px"></div>
+  <img class="a" id="seta" src="assets/codex_v2/sm001_recorte_seta.png" style="width:420px;left:-8px;top:1135px">
+  <div class="a" id="bilhete" style="left:40px;top:1300px">
+    <img class="fita" src="assets/fita2.png" style="width:260px;left:140px;top:-46px;transform:rotate(-4deg)">
+    <div class="de">recadinho da Bia</div>
+    <div class="msg">quer falar disso? sem pressa.</div>
+  </div>
+  <div class="a stamp" id="stamp5" style="left:530px;top:1470px;font-size:54px;line-height:1.05">CASO ABERTO<br>PRA CONVERSA</div>
+  <div class="a head" id="head5a" style="left:70px;top:290px;font-size:70px">ninguém cobrou nada.</div>
+  <div class="a head" id="head5b" style="left:150px;top:420px;font-size:70px">só abriu <em>a conversa.</em></div>
+
+  <!-- CENA 6: o que é o app -->
+  <div class="a" id="iconeA" style="left:400px;top:430px;width:280px;height:280px;border-radius:66px;overflow:hidden;box-shadow:0 20px 40px rgba(26,23,48,.22)"><img src="assets/icon.png" style="width:280px;height:280px"></div>
+  <div class="a marca" id="marcaA" style="top:750px">Saudômetro</div>
+  <div class="a" id="casal" style="left:0;top:900px;width:1080px;text-align:center;font:700 62px/1.15 D;color:#1A1730">o app pra casal<br><b style="font:800 76px B;color:#D63A62;letter-spacing:-2px">conversar melhor</b></div>
+  <div class="a" id="minutoA" style="left:0;top:1135px;width:1080px;text-align:center"><span style="display:inline-block;background:#1A1730;color:#FFF5EB;font:800 64px/1 B;padding:18px 34px 22px;border-radius:999px">em 1 minuto por dia</span></div>
+  <img class="a" id="capiCafe" src="assets/laptop.webp" style="width:290px;left:395px;top:1290px">
+
+  <!-- CENAS 7–9: o app por dentro (prints reais) -->
+  <div class="a" id="foneP" style="left:0px;top:560px;width:1080px;height:1350px">
+    <div style="position:absolute;left:0;top:0;width:1000px;height:1250px;transform:scale(1.08);transform-origin:0 0">
+      <div class="janela" id="jp">
+        <div class="print" style="left:257px;top:120px;transform:scale(0.623077)">
+          <img class="a" id="pP1" src="../telas-app/02_humor.png" style="width:780px;height:1688px">
+          <img class="a" id="pP2" src="../telas-app/01_hoje_humor-e-saudade.png" style="width:780px;height:1688px">
+          <img class="a" id="pP3" src="../telas-app/03_recados-e-desafio.png" style="width:780px;height:1688px">
+          <img class="a" id="pP4" src="../telas-app/05_lojinha.png" style="width:780px;height:1688px">
+          <img class="a" id="cP2" src="assets/codex_v2/sm001_recorte_circulo.png" style="width:800px;height:620px;left:-10px;top:340px">
+          <img class="a" id="cP3a" src="assets/codex_v2/sm001_recorte_circulo.png" style="width:800px;height:280px;left:-10px;top:150px">
+          <img class="a" id="cP3b" src="assets/codex_v2/sm001_recorte_circulo.png" style="width:560px;height:150px;left:-10px;top:530px">
+          <img class="a" id="cP4" src="assets/codex_v2/sm001_recorte_circulo.png" style="width:780px;height:560px;left:0px;top:450px">
+        </div>
+      </div>
+      <img class="fone" src="assets/codex_v2/sm001_cena3_celular_reto.png" style="position:absolute;left:0;top:0">
+    </div>
+  </div>
+  <div class="a tag" id="tagH" style="left:90px;top:290px">humor + saudade</div>
+  <div class="a head" id="headH1" style="left:90px;top:385px;font-size:68px">vocês marcam como estão</div>
+  <div class="a head" id="headH2" style="left:160px;top:500px;font-size:68px">e um vê <em>o do outro</em></div>
+  <div class="a tag" id="tagD" style="left:90px;top:290px">desafio do dia</div>
+  <div class="a head" id="headD1" style="left:90px;top:385px;font-size:68px">a resposta do seu par</div>
+  <div class="a head" id="headD2" style="left:160px;top:500px;font-size:68px">só aparece <em>depois da sua</em></div>
+  <div class="a tag" id="tagM" style="left:90px;top:290px">lojinha de mimos</div>
+  <div class="a head" id="headM1" style="left:90px;top:385px;font-size:68px">moedinhas viram <em>mimos</em></div>
+  <div class="a head" id="headM2" style="left:160px;top:500px;font-size:68px">tipo “encontro sem recusa”</div>
+
+  <!-- CENA 10: chamada -->
+  <div class="a" id="icone" style="left:400px;top:400px;width:280px;height:280px;border-radius:66px;overflow:hidden;box-shadow:0 20px 40px rgba(26,23,48,.22)"><img src="assets/icon.png" style="width:280px;height:280px"></div>
+  <img class="a fita" id="fitaIc" src="assets/fita4.png" style="width:220px;left:560px;top:410px;transform:rotate(35deg)">
+  <div class="a marca" id="marca" style="top:720px">Saudômetro</div>
+  <div class="a cta" id="gratis" style="top:870px;font:700 54px D;color:#7A4DFF">grátis pra começar</div>
+  <div class="a" id="bio" style="left:0;top:980px;width:1080px;text-align:center"><span style="display:inline-block;background:#D63A62;color:#FFF5EB;font:800 84px/1 B;padding:26px 60px 32px;border-radius:999px;box-shadow:0 14px 0 #A82A4C">link na bio</span></div>
+  <div class="a cta" id="cta" style="top:1180px;font:700 60px D">chama seu par</div>
+  <div class="a sig" id="sig" style="top:1290px">Fale o que <em>sente.</em></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const P=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const lerp=(a,b,x)=>a+(b-a)*x;
+function S(id,{x=0,y=0,s=1,r=0,o=1}={}){const e=$(id);e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;e.style.opacity=o;e.style.visibility=o<=0.001?'hidden':'visible'}
+// entrada com "pop" (escala com rebote)
+function pop(id,t,t0,{d=.35,r=0,x=0,y=0,from=.4}={}){const p=P(t,t0,t0+d);S(id,{x,y,r,s:p<=0?from:lerp(from,1,back(p)),o:p>0?Math.min(1,p*4):0})}
+// carimbo que "bate"
+function slam(id,t,t0,r){const p=P(t,t0,t0+.16);S(id,{r,s:lerp(2.3,1,eo(p)),o:p>0?Math.min(1,p*1.6):0})}
+// sai de cena para um lado
+function sai(base,t,t0,dx,dy,d=.3){const p=eio(P(t,t0,t0+d));return{x:base.x+dx*p,y:base.y+dy*p}}
+
+// geometria do celular reto (coordenadas do print -> palco)
+const PR={x:40+257,y:380+120,k:0.623077};
+const L=(fx,fy)=>[PR.x+PR.k*fx,PR.y+PR.k*fy];
+function camFoco(F,z,Sx,Sy){const l=L(F[0],F[1]);return{z,tx:Sx-z*l[0],ty:Sy-z*l[1]}}
+const CAM0={z:1,tx:0,ty:0};
+const CAM3=camFoco([390,580],2.0,540,930);   // cartões "Como vocês estão hoje"
+const CAM4=camFoco([390,815],2.0,540,800);   // termômetro (Você 6 / Léo 9)
+const mixCam=(a,b,x)=>({z:lerp(a.z,b.z,x),tx:lerp(a.tx,b.tx,x),ty:lerp(a.ty,b.ty,x)});
+
+// celular na mão: print 03 encaixado inteiro na janela inclinada (sem cortar nem distorcer)
+
+
+// termômetro decorativo: tubo transparente da arte, preenchido por trás
+const TK=500/1400; // escala da arte
+function termo(n){ // n de 0 a 1
+  const b=$('bulbo'),c=$('coluna');
+  Object.assign(b.style,{left:(507-118)*TK+'px',top:(1197-118)*TK+'px',width:236*TK+'px',height:236*TK+'px',borderRadius:'50%'});
+  const topo=1140-(1140-125)*n;
+  Object.assign(c.style,{left:455*TK+'px',width:106*TK+'px',top:topo*TK+'px',height:(1200-topo)*TK+'px',borderRadius:`${50*TK}px ${50*TK}px 0 0`});
+}
+
+// Linha do tempo v4 — casada com marcas_v4.json (voz B: Dora natural)
+const T={
+  caso:0.95, capiOi:1.5, s1out:3.0,
+  s2:3.15, bia:3.85, leo:4.85, circ2:5.9, s2out:7.05,
+  s3in:7.05, zoom3:7.6, cansado:9.95, capiBrava:10.2, s3out:10.75,
+  pan4:10.75, head4:10.9, lupa:11.1, folha:11.15, termo:11.35, fill0:11.95, fill1:12.8, capiApx:12.55, s4out:13.05,
+  s5in:13.05, head5a:13.2, seta:14.75, tap:15.3, bilhete:16.05, head5b:16.9, stamp5:17.4, s5out:17.95,
+  o6:18.15, casal:19.4, minuto:21.0, capiCafe:21.35, s6out:22.35,
+  s7in:22.4, h1:22.61, h2:24.6, d0:25.89, d1:27.1, d2:28.1, m0:30.28, m2:32.0, s9out:33.8,
+  icone:34.03, gratis:34.15, bio:35.1, cta:36.19, sig:37.0, fim:39.2
+};
+window.DUR=T.fim;
+function entra(id,t,t0,t1,{dx=-1100,dy=0,r=-1.5,ox=-1300,oy=0}={}){const p=P(t,t0,t0+.35), q=eio(P(t,t1,t1+.3));S(id,{x:lerp(dx,0,eo(p))+q*ox,y:lerp(dy,0,eo(p))+q*oy,r,o:p>0?1:0})}
+function risca(id,t,t0,t1,d=.4){const p=eo(P(t,t0,t0+d)), q=P(t,t1,t1+.12);$(id).style.clipPath=`inset(0 ${100-p*100}% 0 0)`;S(id,{o:p>0?1-q:0})}
+window.render=function(t){
+  let sh=0;for(const ts of [T.caso,T.s2,T.stamp5]){const q=P(t,ts+.12,ts+.32);if(q>0&&q<1)sh+=Math.sin(q*40)*(1-q)*9}
+  $('stage').style.transform=`translate(${sh}px,${sh*.6}px)`;
+
+  // ---------- 1. gancho ----------
+  S('dossie',{y:eio(P(t,T.s2out,T.s2out+.35))*1500,o:1});
+  const pd=P(t,0,.4); S('pasta',{y:lerp(-1500,0,back(pd)),r:lerp(-6,-1,eo(pd))});
+  const fIn=P(t,.05,.35), fOut=eio(P(t,T.s1out,T.s1out+.25));
+  S('ficha',{y:lerp(-1300,0,back(fIn))+fOut*-1600,x:fOut*-500,r:lerp(4,-2,eo(fIn))-fOut*12,o:(fIn>0&&t<T.s1out+.3)?1:0});
+  slam('stamp1',t,T.caso,-9);
+  if(t>T.s1out){const q=eio(P(t,T.s1out,T.s1out+.25));$('stamp1').style.transform=`translate(${q*700}px,${-q*900}px) rotate(${-9+q*20}deg)`}
+  { const p=P(t,T.capiOi,T.capiOi+.35), q=eio(P(t,T.s1out,T.s1out+.2)); S('capiOi',{y:lerp(420,0,back(p))+q*900,o:p>0?1:0}); }
+
+  // ---------- 2. problema ----------
+  pop('cartao',t,T.s2,{d:.4,r:-2,from:.6}); pop('quando',t,T.s2+.1,{d:.3}); pop('bBia',t,T.bia,{}); pop('bLeo',t,T.leo,{});
+  { const p=eo(P(t,T.circ2,T.circ2+.45)); $('circ2').style.clipPath=`inset(0 ${100-p*100}% 0 0)`; S('circ2',{r:-4,o:p>0?1:0}); }
+  pop('clipe2',t,T.s2+.3,{d:.3,r:8});
+  { const p=P(t,T.s2,T.s2+.3), q=eio(P(t,T.s2out,T.s2out+.25)); S('tagA',{x:lerp(-700,0,eo(p))-q*900,r:-3,o:p>0?1:0}); }
+
+  // ---------- 3 e 4. print real 01 ----------
+  const rIn=eo(P(t,T.s3in,T.s3in+.5)), rOut=eio(P(t,T.s4out,T.s4out+.35));
+  let cam=CAM0;
+  if(t>=T.zoom3) cam=mixCam(CAM0,CAM3,eio(P(t,T.zoom3,T.zoom3+.7)));
+  if(t>=T.pan4) cam=mixCam(CAM3,CAM4,eio(P(t,T.pan4,T.pan4+.5)));
+  $('cam').style.transform=`translate(${cam.tx-rOut*1300}px,${cam.ty+(1-rIn)*1700}px) scale(${cam.z})`;
+  $('cam').style.visibility=(t<T.s3in-.05||t>T.s4out+.45)?'hidden':'visible';
+  { const p=eo(P(t,T.cansado,T.cansado+.45)), q=P(t,T.pan4,T.pan4+.3); $('circ3').style.clipPath=`inset(0 ${100-p*100}% 0 0)`; $('circ3').style.opacity=p>0?1-q:0; }
+  { const p=P(t,T.s3in+.2,T.s3in+.5), q=eio(P(t,T.s3out,T.s3out+.3)); S('tagB',{x:lerp(-700,0,eo(p))-q*900,r:-3,o:p>0?1:0}); }
+  { const p=P(t,T.s3in+.35,T.s3in+.75), q=eio(P(t,T.s3out,T.s3out+.3)); S('head3',{x:lerp(-1100,0,eo(p))-q*1300,r:-1.5,o:p>0?1:0});
+    const c=P(t,T.cansado,T.cansado+.3); $('cansado').style.opacity=c; $('cansado').style.display='inline-block'; $('cansado').style.transform=`scale(${c>0?lerp(1.6,1,back(c)):1})`; }
+  { const p=P(t,T.capiBrava,T.capiBrava+.35), q=eio(P(t,T.s3out,T.s3out+.25)); S('capiBrava',{y:lerp(500,0,back(p))+q*900,r:4,o:p>0?1:0}); }
+  entra('head4',t,T.head4,T.s4out);
+  { const F9=[668,853], l=L(F9[0],F9[1]); const sx=CAM4.z*l[0]+CAM4.tx, sy=CAM4.z*l[1]+CAM4.ty;
+    const p=P(t,T.lupa,T.lupa+.4), q=eio(P(t,T.s4out,T.s4out+.3));
+    S('lupa',{x:sx-205+lerp(700,0,eo(p))+q*900,y:sy-235+lerp(300,0,eo(p)),o:p>0?1:0});
+    const m=CAM4.z*PR.k*1.45; $('lenteImg').style.transform=`translate(${172-F9[0]*m}px,${172-F9[1]*m}px) scale(${m})`; }
+  { const p=P(t,T.folha,T.folha+.3), q=eio(P(t,T.s4out,T.s4out+.3)); S('folha',{y:lerp(900,0,eo(p))+q*900,r:-1.5,o:p>0?1:0}); }
+  { const p=P(t,T.termo,T.termo+.35), q=eio(P(t,T.s4out,T.s4out+.3)); S('termo',{y:lerp(700,0,back(p))+q*900,r:-3,o:p>0?1:0});
+    const f=eio(P(t,T.fill0,T.fill1)); termo(0.9*f);
+    S('contador',{y:lerp(700,0,back(p))+q*900,o:p>0?1:0}); $('num').textContent=Math.min(9,Math.floor(f*9+1e-6)); }
+  { const p=P(t,T.capiApx,T.capiApx+.35), q=eio(P(t,T.s4out,T.s4out+.25)); S('capiApx',{y:lerp(500,0,back(p))+q*900,r:-4,o:p>0?1:0}); }
+
+  // ---------- 5. recadinho ----------
+  { const p=P(t,T.s5in,T.s5in+.55), q=eio(P(t,T.s5out,T.s5out+.3)); S('foneM',{x:lerp(1100,0,eo(p)),y:q*1500,r:lerp(16,0,eo(p)),o:p>0?1:0}); }
+  entra('head5a',t,T.head5a,T.s5out);
+  entra('head5b',t,T.head5b,T.s5out,{dx:1100,r:1.2,ox:1300});
+  { const p=eo(P(t,T.seta,T.seta+.35)), q=P(t,T.s5out,T.s5out+.15); $('seta').style.clipPath=`inset(0 ${100-p*100}% 0 0)`; S('seta',{o:p>0?1-q:0}); }
+  { const p=P(t,T.tap,T.tap+.45); S('tap',{s:lerp(.3,1.5,eo(p)),o:p>0&&p<1?(1-p):0}); }
+  { const p=P(t,T.bilhete,T.bilhete+.35), q=eio(P(t,T.s5out,T.s5out+.3)); S('bilhete',{x:lerp(-80,0,eo(p)),y:lerp(-260,0,back(p))+q*1500,r:-5,s:lerp(.5,1,back(p)),o:p>0?1:0}); }
+  slam('stamp5',t,T.stamp5,7);
+  if(t>T.s5out){const q=eio(P(t,T.s5out,T.s5out+.3));$('stamp5').style.transform=`translate(0px,${q*1500}px) rotate(7deg)`}
+
+  // ---------- 6. o que é o app ----------
+  { const q=eio(P(t,T.s6out,T.s6out+.3));
+    pop('iconeA',t,T.o6,{d:.4,r:-4}); if(q>0)$('iconeA').style.transform+=` translateY(${-q*1600}px)`;
+    const pm=P(t,T.o6+.15,T.o6+.45); S('marcaA',{y:lerp(60,0,eo(pm))-q*1600,o:pm});
+    const pc=P(t,T.casal,T.casal+.35); S('casal',{y:lerp(60,0,eo(pc))-q*1600,o:pc});
+    const pn=P(t,T.minuto,T.minuto+.4); S('minutoA',{s:pn>0?lerp(.5,1,back(pn)):.5,y:-q*1600,o:pn>0?1:0});
+    const pk=P(t,T.capiCafe,T.capiCafe+.35); S('capiCafe',{y:lerp(500,0,back(pk))+q*1000,r:-3,o:pk>0?1:0}); }
+
+  // ---------- 7–9. o app por dentro ----------
+  { const p=P(t,T.s7in,T.s7in+.45), q=eio(P(t,T.s9out,T.s9out+.35)); S('foneP',{y:lerp(1500,0,eo(p))+q*1600,r:lerp(-8,0,eo(p)),o:p>0?1:0}); }
+  [['pP1',T.s7in-1],['pP2',T.h2],['pP3',T.d0],['pP4',T.m0]].forEach(([id,t0])=>{const p=eo(P(t,t0,t0+.3));S(id,{y:(1-p)*1700,o:p>0?1:0})});
+  risca('cP2',t,T.h2+.35,T.d0); risca('cP3a',t,T.d0+.4,T.d2); risca('cP3b',t,T.d2,T.m0); risca('cP4',t,T.m2,T.s9out);
+  entra('tagH',t,T.s7in+.1,T.d0,{r:-3}); entra('headH1',t,T.h1,T.d0); entra('headH2',t,T.h2,T.d0,{dx:1100,r:1.2,ox:1300});
+  entra('tagD',t,T.d0,T.m0,{r:-3}); entra('headD1',t,T.d1-.1,T.m0); entra('headD2',t,T.d2,T.m0,{dx:1100,r:1.2,ox:1300});
+  entra('tagM',t,T.m0,T.s9out,{r:-3}); entra('headM1',t,T.m0+.1,T.s9out); entra('headM2',t,T.m2,T.s9out,{dx:1100,r:1.2,ox:1300});
+
+  // ---------- 10. chamada ----------
+  pop('icone',t,T.icone,{d:.4,r:-4});
+  pop('fitaIc',t,T.icone+.2,{d:.25,r:35});
+  { const p=P(t,T.icone+.15,T.icone+.45); S('marca',{y:lerp(60,0,eo(p)),o:p}); }
+  { const p=P(t,T.gratis,T.gratis+.3); S('gratis',{y:lerp(40,0,eo(p)),o:p}); }
+  pop('bio',t,T.bio,{d:.4,from:.5});
+  { const p=P(t,T.cta,T.cta+.3); S('cta',{y:lerp(60,0,eo(p)),o:p}); }
+  pop('sig',t,T.sig,{d:.4,from:.6});
+};
+
+document.fonts.ready.then(()=>{window.pronto=true;render(+(new URLSearchParams(location.search).get('t')||0))});
+</script>
+</body></html>

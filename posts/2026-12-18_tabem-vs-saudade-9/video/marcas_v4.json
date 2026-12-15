@@ -1,0 +1,248 @@
+{
+ "gancho": {
+  "ini": 0.15,
+  "fim": 2.843,
+  "pausas": [
+   [
+    0.67,
+    0.77
+   ],
+   [
+    0.85,
+    0.95
+   ],
+   [
+    1.69,
+    1.75
+   ],
+   [
+    1.89,
+    1.95
+   ],
+   [
+    2.11,
+    2.17
+   ]
+  ],
+  "texto": "Tô bem. A frase mais suspeita de todo namoro."
+ },
+ "problema": {
+  "ini": 3.243,
+  "fim": 6.989,
+  "pausas": [
+   [
+    3.483,
+    3.543
+   ],
+   [
+    4.003,
+    4.063
+   ],
+   [
+    4.523,
+    4.603
+   ],
+   [
+    4.683,
+    4.803
+   ],
+   [
+    5.083,
+    5.163
+   ],
+   [
+    5.663,
+    5.763
+   ],
+   [
+    5.883,
+    5.943
+   ]
+  ],
+  "texto": "A Bia perguntou: tudo certo? O Léo: tô bem. E a conversa morreu ali."
+ },
+ "cansado": {
+  "ini": 7.389,
+  "fim": 10.563,
+  "pausas": [
+   [
+    8.209,
+    8.329
+   ],
+   [
+    8.409,
+    8.589
+   ],
+   [
+    9.929,
+    9.989
+   ]
+  ],
+  "texto": "Mas no Saudômetro, o humor do dia dele dizia: cansado."
+ },
+ "saudade": {
+  "ini": 10.963,
+  "fim": 12.794,
+  "pausas": [],
+  "texto": "E a saudade: nove de dez."
+ },
+ "recado": {
+  "ini": 13.194,
+  "fim": 17.739,
+  "pausas": [
+   [
+    14.414,
+    14.714
+   ],
+   [
+    15.814,
+    15.894
+   ],
+   [
+    16.014,
+    16.094
+   ],
+   [
+    16.794,
+    16.914
+   ],
+   [
+    17.234,
+    17.294
+   ]
+  ],
+  "texto": "A Bia não cobrou nada. Só mandou um recadinho: quer falar disso? Sem pressa."
+ },
+ "oque": {
+  "ini": 18.139,
+  "fim": 22.215,
+  "pausas": [
+   [
+    19.159,
+    19.319
+   ],
+   [
+    19.399,
+    19.459
+   ],
+   [
+    19.759,
+    19.819
+   ],
+   [
+    20.699,
+    20.999
+   ],
+   [
+    21.499,
+    21.559
+   ],
+   [
+    21.599,
+    21.679
+   ]
+  ],
+  "texto": "O Saudômetro é um app pra casal conversar melhor, em um minuto por dia."
+ },
+ "humor": {
+  "ini": 22.614,
+  "fim": 25.491,
+  "pausas": [
+   [
+    23.154,
+    23.215
+   ],
+   [
+    24.494,
+    24.614
+   ],
+   [
+    25.255,
+    25.395
+   ]
+  ],
+  "texto": "Vocês marcam o humor e a saudade, e um vê o do outro."
+ },
+ "desafio": {
+  "ini": 25.891,
+  "fim": 29.876,
+  "pausas": [
+   [
+    26.251,
+    26.351
+   ],
+   [
+    26.971,
+    27.151
+   ],
+   [
+    27.411,
+    27.491
+   ],
+   [
+    27.651,
+    27.711
+   ],
+   [
+    28.051,
+    28.131
+   ],
+   [
+    28.571,
+    28.651
+   ],
+   [
+    29.071,
+    29.151
+   ]
+  ],
+  "texto": "No desafio do dia, a resposta do seu par só aparece depois da sua."
+ },
+ "mimos": {
+  "ini": 30.276,
+  "fim": 33.626,
+  "pausas": [
+   [
+    31.876,
+    32.016
+   ],
+   [
+    32.196,
+    32.256
+   ],
+   [
+    33.176,
+    33.276
+   ]
+  ],
+  "texto": "E as moedinhas viram mimos, tipo um encontro sem recusa."
+ },
+ "cta": {
+  "ini": 34.026,
+  "fim": 38.019,
+  "pausas": [
+   [
+    34.406,
+    34.486
+   ],
+   [
+    35.926,
+    36.186
+   ],
+   [
+    36.646,
+    36.706
+   ],
+   [
+    36.926,
+    37.026
+   ],
+   [
+    37.306,
+    37.386
+   ]
+  ],
+  "texto": "Grátis pra começar. Link na bio. Chama seu par e fale o que sente."
+ },
+ "_duracao": 38.419
+}
