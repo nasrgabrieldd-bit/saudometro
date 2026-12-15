@@ -9,6 +9,7 @@ import * as gameRooms from "./gameRooms.js";
 import { unseenChangelogFor, markChangelogSeen } from "./changelog.js";
 import { FRIEND_PERKS, FRIEND_PERK_BY_ID, FRIEND_PERK_CATEGORIES } from "./friendsPerks.js";
 import * as db from "./db.js";
+import { souDono } from "./dono.js";
 import { trackDevice } from "./device.js";
 import { MOODS, MOOD_BY_ID, PARTNER_MOODS, PARTNER_MOOD_BY_ID, GENERAL_MOODS, PARTNER_PICKER, TALK_OPTIONS, TALK_BY_ID } from "./moods.js";
 import { weekIndexSince, questionForWeek } from "./questions.js";
@@ -9531,6 +9532,14 @@ ${settingsRowHTML({ iconName: "lightbulb", title: "Rever as boas-vindas", sub: "
     avatarTimer = setTimeout(() => { avatarTaps = 0; }, 1500);
     if (avatarTaps >= 5) { avatarTaps = 0; openAdminGate(); }
   });
+
+  // atalho da Central do dono: só aparece na conta do dono (a senha continua valendo em /admin/)
+  db.getExistingSession().then((ses) => souDono(ses?.user?.email)).then((ok) => {
+    const list = view.querySelector(".settings-list");
+    if (!ok || !list || list.querySelector("#btn-central")) return;
+    list.insertAdjacentHTML("beforeend", settingsRowHTML({ iconName: "key", title: "Central do dono", sub: "Visão geral do app (com senha)", id: "btn-central" }));
+    list.querySelector("#btn-central").addEventListener("click", () => window.open("admin/", "_blank", "noopener"));
+  }).catch(() => {});
 
   $("#btn-edit-names")?.addEventListener("click", openNamesEditor);
   $("#btn-personalize")?.addEventListener("click", openPersonalizeModal);
