@@ -147,14 +147,21 @@ function hbars(rows) {
 }
 const kpi = (l, n, s = "", cls = "") => `<div class="card kpi ${cls}"><span class="l">${l}</span><span class="n">${fmt(n)}</span><span class="s">${s}</span></div>`;
 
-function render(d) {
+function render(d, h24) {
   const u = d.users, s = d.signups, c = d.couples, g = d.groups, a = d.active, dv = d.devices, r = d.retention, f = d.features_30d, h = d.health, n = d.notes || {};
   const returned = pct(r.returned_7d, r.older_than_7d);
   const noteVal = (k) => esc(n[k]?.value ?? "");
   const playN = Number(n.play_installs?.value);
   $("#stamp").textContent = `Atualizado às ${new Date(d.generated_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} · dados até ${day(d.today)}`;
   $("#body").innerHTML = `
-  <div class="sec" style="margin-top:6px">Pessoas</div>
+  ${h24 ? `<div class="sec" style="margin-top:6px">Últimas 24 horas</div>
+  <div class="grid">
+    <div class="c3">${kpi("Pessoas ativas", h24.people, "tiveram movimentação")}</div>
+    <div class="c3">${kpi("Casais ativos", h24.couples, `${fmt(h24.couples_both)} com os dois ativos`)}</div>
+    <div class="c3">${kpi("Logins", h24.logins, "entraram na conta")}</div>
+    <div class="c3">${kpi("Novos cadastros", h24.signups, "criaram conta")}</div>
+  </div>
+  <div class="sec" style="margin-top:18px">Pessoas</div>` : `<div class="sec" style="margin-top:6px">Pessoas</div>`}
   <div class="grid">
     <div class="c3">${kpi("Pessoas com conta", u.total - u.anonymous, `${fmt(u.google)} entraram com Google${u.anonymous ? ` · ${fmt(u.anonymous)} contas antigas sem Google` : ""}`, "big")}</div>
     <div class="c3">${kpi("Usaram hoje", a.today, `${fmt(a.d7)} nos últimos 7 dias`)}</div>
@@ -219,7 +226,9 @@ async function load(silent = false) {
     else $("#alert").innerHTML = `<div class="err">Não deu para carregar: ${esc(error.message)}</div>`;
     return;
   }
-  render(data);
+  let h24 = null;
+  try { const r2 = await supabase.rpc("central_ativos_24h", { p_token: token }); if (!r2.error) h24 = r2.data; } catch (e) {}
+  render(data, h24);
 }
 
 function showDash() {
