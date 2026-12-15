@@ -28,7 +28,7 @@ test("casal sem configuração mantém a identidade antiga", () => {
 test("casal antigo: tudo ligado, ordem e regras de moedas padrão", () => {
   reset();
   for (const id of ["kiss", "goal", "next", "recharge"]) assert.equal(people.homeWidgetOn(id), true, id);
-  for (const id of ["mood", "together", "special", "checklist"]) assert.equal(people.homeWidgetOn(id), false, id);
+  for (const id of ["mood", "together", "special", "checklist", "visit"]) assert.equal(people.homeWidgetOn(id), false, id);
   assert.equal(people.feat("miss"), true); // sinal de saudade (aba Recados) vem ligado por padrão
   assert.deepEqual(people.homeOrder(), people.HOME_WIDGETS);
   assert.equal(people.goalTarget(), 2);
