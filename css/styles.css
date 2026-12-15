@@ -1721,3 +1721,21 @@ html.v2 .mood-btn .label { font-size: 10.5px; overflow-wrap: normal; word-break:
 .acc-sheet-new .acc-sheet-e { background: transparent; border: 2px dashed var(--border); color: var(--text-muted); font-size: 20px; }
 .acc-pill-t { max-width: 84px; }
 .topbar-actions .acc-pill ~ #friends-switch-btn { display: none; }
+
+
+/* onboarding v2: passos do tour, convite do par, primeiros passos */
+.tour-steps { display:flex; flex-direction:column; gap:10px; margin:6px 0 12px; text-align:left; width:100%; }
+.tour-step { display:flex; gap:12px; align-items:flex-start; background:var(--surface); border-radius:var(--radius-md); padding:12px 14px; }
+.tour-step-n { flex:none; width:30px; height:30px; border-radius:50%; background:var(--accent-btn); color:#fff; font-weight:800; display:grid; place-items:center; }
+.tour-step b { display:block; font-size:15px; }
+.tour-step small { display:block; color:var(--text-muted); font-size:13px; line-height:1.35; margin-top:2px; }
+.invite-msg { background:var(--success-soft); color:var(--text); border-radius:18px 18px 4px 18px; padding:12px; font-size:13.5px; line-height:1.4; word-break:break-word; }
+.fs-bar { height:8px; border-radius:6px; background:var(--border); margin:8px 0 10px; overflow:hidden; }
+.fs-bar i { display:block; height:100%; background:var(--accent-btn); }
+.fs-row { display:flex; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid var(--border); font-weight:700; font-size:14px; }
+.fs-row:last-of-type { border-bottom:0; }
+.fs-row[data-go] { cursor:pointer; }
+.fs-dot { width:22px; height:22px; border-radius:50%; border:2px solid var(--text-faint); flex:none; display:grid; place-items:center; font-size:12px; color:#fff; }
+.fs-row.ok { color:var(--text-muted); }
+.fs-row.ok .fs-dot { background:var(--success-btn); border-color:var(--success-btn); }
+@media (min-width: 1024px) { .ob-grid { display:grid; grid-template-columns: 1fr 380px; gap:16px; align-items:start; } .ob-grid > .card { margin-top:0; } }

@@ -14,7 +14,7 @@ import { trackDevice } from "./device.js";
 import { MOODS, MOOD_BY_ID, PARTNER_MOODS, PARTNER_MOOD_BY_ID, GENERAL_MOODS, PARTNER_PICKER, TALK_OPTIONS, TALK_BY_ID } from "./moods.js";
 import { weekIndexSince, questionForWeek } from "./questions.js";
 import { dayIndexSince, challengeForDay, friendChallengeForDay } from "./challenges.js";
-import { pushSupported, permissionState, isSubscribed, subscribeToPush, unsubscribeFromPush, subscribeToFriendPush, unsubscribeFromFriendPush, needsHomeScreenFirst, isIOS } from "./push.js";
+import { pushSupported, permissionState, isSubscribed, subscribeToPush, unsubscribeFromPush, subscribeToFriendPush, unsubscribeFromFriendPush, needsHomeScreenFirst, isIOS, isStandalone } from "./push.js";
 import { PERKS, PERK_BY_ID, customToPerk, suggestedReward } from "./perks.js";
 import { planLabel, isPlayApp } from "./plans.js";
 import { applySeasonalDecor } from "./decor.js";
@@ -31,7 +31,8 @@ import { periodStats, monthsStreak, parseTitleList, cleanTag, searchBooks, looku
 import { pickVitrine, vitrineHTML, wireVitrine, perkThumbHTML, slideHTML } from "./vitrine.js";
 import { saudadeLabel, saudadeAverage, thermoBarHTML, lastDays, saudadeSeries, saudadeStats, saudadeChartHTML, saudadeStatsHTML, saudadeDayDetailHTML } from "./saudade.js";
 import { buildCards, canvasToBlob, shareOrDownload } from "./bookCards.js";
-import { nameOf, genderOf, emojiOf, gen, genMixed, cleanName, setPeopleSettings, defaultEmojis, legacyPeople, feat, goalTarget, HOME_WIDGETS, homeOrder, homeWidgetOn, togetherSince, coinRule, luckyOn, perkHidden, COIN_DEFAULTS } from "./people.js";
+import qrcode from "./vendor/qrcode.js";
+import { nameOf, genderOf, emojiOf, gen, genMixed, cleanName, setPeopleSettings, defaultEmojis, legacyPeople, feat, goalTarget, HOME_WIDGETS, homeOrder, homeWidgetOn, togetherSince, visitDate, coinRule, luckyOn, perkHidden, COIN_DEFAULTS } from "./people.js";
 import {
   toISODate, monthKey, parseISODate, addDays, addMonths, startOfMonth,
   daysInMonth, mondayIndex, mondayOfWeek, humanDateLong,
@@ -76,6 +77,16 @@ const State = {
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const view = $("#view-container");
+
+// link de convite (?codigo=...): guarda a palavra-chave do casal pra preencher sozinha quando
+// a pessoa terminar o login com o Google (o login recarrega a página e perderia o parâmetro)
+const PENDING_CODE_KEY = "saudometro-codigo-pendente";
+try {
+  const c = new URLSearchParams(location.search).get("codigo");
+  if (c && c.trim()) localStorage.setItem(PENDING_CODE_KEY, c.trim().slice(0, 40));
+} catch (e) { /* sem storage: a pessoa digita a palavra-chave */ }
+function pendingCode() { try { return localStorage.getItem(PENDING_CODE_KEY) || ""; } catch (e) { return ""; } }
+function clearPendingCode() { try { localStorage.removeItem(PENDING_CODE_KEY); } catch (e) { /* ok */ } }
 
 // ---------------- modal ----------------
 
@@ -333,6 +344,7 @@ function partnerDisplayName() {
 }
 
 async function enterApp(profile) {
+  clearPendingCode();
   State.accountMode = "couple";
   rememberAccount("couple");
   State.profile = profile;
@@ -884,6 +896,15 @@ const TOUR_SLIDES = [
     strip: [["😊", "Humor"], ["📅", "Encontros"], ["💌", "Recados"], ["🎮", "Jogos"]],
   },
   {
+    emoji: "🧭", title: "É rapidinho de começar.",
+    sub: "Um de vocês cria o casal, o outro entra com a palavra-chave.",
+    steps: [
+      ["1", "Uma pessoa cria o casal", "Escolhe os nomes e uma palavra-chave que só vocês dois conhecem."],
+      ["2", "Manda a palavra-chave pro seu par", "Pelo WhatsApp ou como preferir. O par abre o link, entra com o Google e digita."],
+      ["3", "1 minuto por dia", "Humor, saudade, recadinho e o desafio do dia. Sem cobrança."],
+    ],
+  },
+  {
     emoji: "😊", title: "Nem todo “tô bem” é igual.",
     sub: "Registrem como estão no geral e também na relação (ou na turma). Ajuda vocês a se entenderem melhor, todo santo dia.",
   },
@@ -915,7 +936,7 @@ const TOUR_SLIDES = [
 function renderOnboardingEntry() {
   let seen = false;
   try { seen = localStorage.getItem(TOUR_SEEN_KEY) === "1"; } catch (e) { /* sem storage: mostra sempre */ }
-  if (seen) { renderOnboardingChoices(); return; }
+  if (seen || pendingCode()) { renderOnboardingChoices(); return; }
   renderFeatureTour(0);
 }
 
@@ -941,6 +962,10 @@ function renderFeatureTour(index, onDone = renderOnboardingChoices) {
     <div class="tour-icon-circle ${slide.turma ? "turma" : ""}">${slide.emoji}</div>
     <h1 class="tour-title">${escapeHTML(slide.title)}</h1>
     <p class="tour-sub">${escapeHTML(slide.sub)}</p>
+    ${slide.steps ? `
+      <div class="tour-steps">
+        ${slide.steps.map(([n, t, d]) => `<div class="tour-step"><span class="tour-step-n">${n}</span><div><b>${escapeHTML(t)}</b><small>${escapeHTML(d)}</small></div></div>`).join("")}
+      </div>` : ""}
     ${slide.strip ? `
       <div class="tour-feature-strip">
         ${slide.strip.map(([emoji, label]) => `<div><span class="emoji">${emoji}</span>${escapeHTML(label)}</div>`).join("")}
@@ -974,9 +999,10 @@ function renderOnboardingChoices() {
     <h1>Saudômetro</h1>
     <p class="tagline">o encontrômetro do casal. Combinem os encontros do mês, guardem o humor do dia e mandem sinais de saudade um pro outro.</p>
     <div class="stack" id="onboarding-choices">
-      <button class="btn btn-primary btn-block" id="btn-create">Criar nosso casal</button>
-      <button class="btn btn-secondary btn-block" id="btn-join">Já tenho um código</button>
-      <button class="btn btn-block" id="btn-friends-mode" style="margin-top:14px; background:var(--friends-accent-soft); color:var(--friends-accent-strong); font-size:13.5px; padding:10px;">👥 Usar com amigos</button>
+      <p class="hint-text" style="text-align:center; margin:0 0 4px;">Só uma pessoa precisa criar. A outra entra depois, com a palavra-chave.</p>
+      <button class="btn btn-primary btn-block" id="btn-create">✨ Eu vou criar o nosso espaço</button>
+      <button class="btn btn-secondary btn-block" id="btn-join">🔑 Meu par já criou</button>
+      <button class="btn btn-block" id="btn-friends-mode" style="margin-top:14px; background:var(--friends-accent-soft); color:var(--friends-accent-strong); font-size:13.5px; padding:10px;">👥 Quero usar com a turma</button>
     </div>
     <div id="onboarding-flow"></div>
     <p class="hint-text" style="text-align:center; font-size:11.5px; margin:16px 8px 0;"><a href="privacidade.html" target="_blank" rel="noopener" style="color:inherit;">Política de privacidade</a></p>
@@ -986,11 +1012,158 @@ function renderOnboardingChoices() {
   $("#btn-create").addEventListener("click", startCreateFlow);
   $("#btn-join").addEventListener("click", startJoinFlow);
   $("#btn-friends-mode").addEventListener("click", friendsChoiceStep);
+  if (pendingCode()) startJoinFlow(); // veio por link de convite: já abre "Meu par já criou" com a palavra-chave
   // easter egg: tocar no coração mostra a frase de como o app nasceu
   $("#logo-egg").addEventListener("click", () => {
     const t = $("#egg-text");
     t.style.display = t.style.display === "none" ? "block" : "none";
   });
+}
+
+// ---------------- convite do par: palavra-chave + link + WhatsApp ----------------
+
+function appBaseURL() { return location.origin + location.pathname.replace(/index\.html$/, ""); }
+function inviteLink(code) { return `${appBaseURL()}?app&codigo=${encodeURIComponent(code)}`; }
+function inviteMessage(code, partnerName) {
+  const oi = partnerName ? `Oi, ${partnerName}!` : "Oi!";
+  return `${oi} Criei o nosso cantinho no Saudômetro 💗 Abre o link, entra com o Google e digita a palavra-chave: ${code}\n${inviteLink(code)}`;
+}
+function inviteButtonsHTML() {
+  return `<button class="btn btn-primary btn-block" id="inv-wa">Enviar pelo WhatsApp</button>
+    <button class="btn btn-secondary btn-block" id="inv-copy">Copiar mensagem</button>`;
+}
+function wireInviteButtons(code, partnerName) {
+  const text = inviteMessage(code, partnerName);
+  $("#inv-wa")?.addEventListener("click", () => { window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener"); });
+  $("#inv-copy")?.addEventListener("click", async (ev) => {
+    const b = ev.currentTarget;
+    try { await navigator.clipboard.writeText(text); b.textContent = "Copiado ✓"; } catch (e) { b.textContent = "Não deu pra copiar. Selecione o texto acima."; }
+  });
+}
+
+// logo depois de criar o casal: deixa claro que falta o par entrar e entrega a palavra-chave pronta pra mandar
+function renderCreatedInvite(profile, code, partnerName) {
+  $("#screen-onboarding").style.display = "flex";
+  $("#screen-onboarding").innerHTML = `
+    <img class="app-cover" src="img/capa-app.webp" alt="" width="1024" height="500" />
+    <h1>Quase lá! Chame ${escapeHTML(partnerName || "o seu par")}.</h1>
+    <p class="tagline">Mande a palavra-chave pra ${escapeHTML(partnerName || "ele(a)")} entrar no app com você.</p>
+    <div class="stack">
+      <div class="onboarding-code" style="font-size:24px; padding:14px;">${escapeHTML(code)}</div>
+      <p class="hint-text" style="text-align:center; margin:-4px 0 4px;">Só vocês dois sabem. Quem tiver ela entra no casal.</p>
+      <div class="invite-msg">${escapeHTML(inviteMessage(code, partnerName)).replace(/\n/g, "<br>")}</div>
+      ${inviteButtonsHTML()}
+      <button class="btn btn-ghost btn-block" id="inv-enter">Entrar no app</button>
+      <p class="hint-text" style="text-align:center;">Dá pra reenviar depois em Ajustes → Palavra-chave do casal.</p>
+    </div>
+  `;
+  wireInviteButtons(code, partnerName);
+  $("#inv-enter").addEventListener("click", () => enterApp(profile));
+}
+
+// "reenviar" na tela Hoje e nos Ajustes
+async function openInviteModal() {
+  let code = "";
+  try { const r = await supabase.from("couples").select("code").eq("id", State.coupleId).single(); code = r.data?.code || ""; } catch (e) { /* mostra vazio */ }
+  const partnerName = ROLE_LABEL[otherRole()];
+  openModal(`
+    <h3 class="modal-title">🔑 Palavra-chave do casal</h3>
+    <p class="hint-text" style="text-align:center;">Mande pra ${escapeHTML(partnerName)} entrar no app com você.</p>
+    <div class="onboarding-code" style="font-size:22px; padding:12px;">${escapeHTML(code) || "----"}</div>
+    <div class="invite-msg">${escapeHTML(inviteMessage(code, partnerName)).replace(/\n/g, "<br>")}</div>
+    ${inviteButtonsHTML()}
+  `);
+  wireInviteButtons(code, partnerName);
+}
+
+// ---------------- tela Hoje: aviso do par, primeiros passos e QR no computador ----------------
+
+const FIRST_STEPS_OFF = (cid) => `saudometro-primeiros-passos-off:${cid}`;
+const QR_OFF_KEY = "saudometro-qr-off";
+
+function isDesktopBrowser() {
+  try { return matchMedia("(min-width: 1024px) and (pointer: fine)").matches && !isAndroid() && !isStandalone(); } catch (e) { return false; }
+}
+function qrSVG(text, px = 150) {
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  const n = q.getModuleCount(), cell = px / (n + 8);
+  let r = "";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) r += `<rect x="${((x + 4) * cell).toFixed(2)}" y="${((y + 4) * cell).toFixed(2)}" width="${(cell + 0.4).toFixed(2)}" height="${(cell + 0.4).toFixed(2)}"/>`;
+  return `<svg viewBox="0 0 ${px} ${px}" width="${px}" height="${px}" role="img" aria-label="QR code pra abrir o Saudômetro no celular"><rect width="${px}" height="${px}" fill="#fff"/><g fill="#1A1730">${r}</g></svg>`;
+}
+
+// devolve o HTML dos cartões de começo; só consulta o banco enquanto ainda faltam passos
+async function onboardingHomeHTML(recentMoods) {
+  const cid = State.coupleId;
+  let off = false, qrOff = false;
+  try { off = localStorage.getItem(FIRST_STEPS_OFF(cid)) === "1"; qrOff = localStorage.getItem(QR_OFF_KEY) === "1"; } catch (e) { /* sem storage */ }
+  const partnerName = ROLE_LABEL[otherRole()];
+
+  if (!State.partner) {
+    try { State.partner = await db.getPartnerProfile(cid, State.role); } catch (e) { /* tenta de novo na próxima */ }
+  }
+  const partnerIn = !!State.partner;
+  let html = "";
+  if (!partnerIn) {
+    html += `<div class="banner banner-warm" id="partner-missing-banner" style="cursor:pointer;">
+      <div class="banner-icon">⏳</div>
+      <div class="banner-text"><strong>${escapeHTML(partnerName)} ainda não entrou.</strong>Reenvie a palavra-chave. Toque aqui.</div>
+    </div>`;
+  }
+  let stepsHTML = "";
+  if (!off) {
+    const moodDone = recentMoods.some((m) => m.role === State.role);
+    let saudeDone = false, notesDone = false;
+    try {
+      const [sh, notes] = await Promise.all([db.getSaudadeHistory(cid, toISODate(addDays(new Date(), -30))), db.listRecentSweetNotes(cid, 20)]);
+      saudeDone = sh.some((x) => x.role === State.role);
+      notesDone = notes.some((n) => n.role === State.role);
+    } catch (e) { /* sem dado extra: deixa desmarcado */ }
+    const steps = [
+      [true, "Criar o casal"],
+      [partnerIn, `Mandar a palavra-chave pra ${partnerName}`, "invite"],
+      [moodDone, "Contar como você está hoje", "mood"],
+      [saudeDone, "Marcar a saudade (0 a 10)", "mood"],
+      [notesDone, "Mandar um recadinho", "notes"],
+    ];
+    const done = steps.filter((x) => x[0]).length;
+    if (done < steps.length) {
+      stepsHTML = `<div class="card" id="first-steps">
+        <div class="card-title">Primeiros passos</div>
+        <div class="fs-bar"><i style="width:${Math.round((done / steps.length) * 100)}%"></i></div>
+        ${steps.map(([ok, t, go]) => `<div class="fs-row ${ok ? "ok" : ""}" ${!ok && go ? `data-go="${go}"` : ""}><span class="fs-dot">${ok ? "✓" : ""}</span>${escapeHTML(t)}</div>`).join("")}
+        <button class="btn btn-ghost btn-sm" id="first-steps-hide" style="margin-top:6px;">Esconder</button>
+      </div>`;
+    }
+  }
+  let qrHTML = "";
+  if (isDesktopBrowser() && !qrOff) {
+    qrHTML = `<div class="card" id="qr-card" style="display:flex; gap:14px; align-items:center;">
+      <div style="flex:none; border-radius:12px; overflow:hidden;">${qrSVG(appBaseURL() + "?app")}</div>
+      <div style="min-width:0;"><div class="card-title" style="margin:0 0 4px;">Quer no celular?</div>
+        <div class="card-sub">Aponte a câmera pro código e instale o Saudômetro na tela inicial. Você também pode instalar no computador pelo ícone na barra de endereço do navegador.</div>
+        <button class="btn btn-ghost btn-sm" id="qr-hide" style="margin-top:4px;">Esconder</button></div>
+    </div>`;
+  }
+  html += stepsHTML && qrHTML ? `<div class="ob-grid">${stepsHTML}${qrHTML}</div>` : stepsHTML + qrHTML;
+  return html;
+}
+
+function wireOnboardingHome() {
+  $("#partner-missing-banner")?.addEventListener("click", openInviteModal);
+  $("#first-steps-hide")?.addEventListener("click", () => {
+    try { localStorage.setItem(FIRST_STEPS_OFF(State.coupleId), "1"); } catch (e) { /* ok */ }
+    $("#first-steps")?.remove();
+  });
+  $("#qr-hide")?.addEventListener("click", () => {
+    try { localStorage.setItem(QR_OFF_KEY, "1"); } catch (e) { /* ok */ }
+    $("#qr-card")?.remove();
+  });
+  document.querySelectorAll("#first-steps [data-go]").forEach((el) => el.addEventListener("click", () => {
+    const go = el.dataset.go;
+    if (go === "invite") openInviteModal();
+    else document.querySelector(`.nav-btn[data-tab="${go}"]`)?.click();
+  }));
 }
 
 function genderPickHTML(key, val) {
@@ -1077,7 +1250,7 @@ function createCodeStep(st) {
   const partner = st.p[1 - st.me].n;
   $("#onboarding-flow").innerHTML = `
     <div class="stack">
-      <label class="field-label">Código do casal (pode trocar por uma frase de vocês dois, com pelo menos 8 caracteres)</label>
+      <label class="field-label">Palavra-chave do casal (uma frase só de vocês dois, com pelo menos 8 caracteres)</label>
       <input type="text" id="couple-code" value="${escapeHTML(st.code)}" maxlength="40" style="text-align:center; font-family:var(--font-display); font-size:20px; letter-spacing:0.04em;" />
       <p class="hint-text">Guarde ou mande pra ${escapeHTML(partner)}, vai precisar dele pra entrar no app pelo outro celular. Ele é a chave do casal: quanto mais difícil de adivinhar, mais protegido. Evite palavras simples como o nome de vocês.</p>
       <button class="btn btn-primary btn-block" id="confirm-create">Criar e entrar</button>
@@ -1102,7 +1275,7 @@ function createCodeStep(st) {
       const couple = await db.createCouple(code, names, genders, emojis);
       const profile = await db.joinCouple({ code, role, displayName: names[role] });
       await db.addCoinTransaction(couple.id, role, 25, "saldo inicial");
-      await enterApp(profile);
+      renderCreatedInvite(profile, code, st.p[1 - st.me].n);
     } catch (e) {
       if (isStaleAnonError(e)) { showStaleAnonError("#onboarding-error"); setBusy("#confirm-create", false); return; }
       $("#onboarding-error").textContent = e.code === "23505"
@@ -1119,8 +1292,9 @@ function startJoinFlow() {
   $("#onboarding-choices").style.display = "none";
   $("#onboarding-flow").innerHTML = `
     <div class="stack">
-      <label class="field-label">Código do casal</label>
-      <input type="text" id="join-code" placeholder="ex: AB12CD ou a palavra de vocês" style="text-transform:uppercase; text-align:center; letter-spacing:0.04em; font-family:var(--font-display); font-size:20px;" maxlength="40" />
+      <label class="field-label">Palavra-chave do casal</label>
+      <p class="hint-text" style="margin:-4px 0 6px;">Quem criou o casal te mandou. Se veio por link, ela já aparece aqui.</p>
+      <input type="text" id="join-code" value="${escapeHTML(pendingCode().toUpperCase())}" placeholder="ex: AB12CD ou a frase de vocês" style="text-transform:uppercase; text-align:center; letter-spacing:0.04em; font-family:var(--font-display); font-size:20px;" maxlength="40" />
       <button class="btn btn-secondary btn-block" id="btn-check-code">Procurar</button>
       <p class="error-text" id="onboarding-error"></p>
       <div id="join-step2"></div>
@@ -1129,12 +1303,12 @@ function startJoinFlow() {
   $("#btn-check-code").addEventListener("click", async () => {
     const code = $("#join-code").value.trim().toUpperCase();
     $("#onboarding-error").textContent = "";
-    if (code.length < 3) { $("#onboarding-error").textContent = "Digite o código completo."; return; }
+    if (code.length < 3) { $("#onboarding-error").textContent = "Digite a palavra-chave completa."; return; }
     setBusy("#btn-check-code", true);
     try {
       const couple = await db.findCouplePreview(code);
       if (!couple) {
-        $("#onboarding-error").textContent = "Não achei esse código. Confere com quem te mandou :)";
+        $("#onboarding-error").textContent = "Não achei essa palavra-chave. Confere com quem te mandou :)";
         setBusy("#btn-check-code", false);
         return;
       }
@@ -4828,6 +5002,7 @@ async function renderHome() {
     </div>` : "";
   html.mood = isV2() ? "" : todayMoodCardHTML(recentMoods, todayStr);
   html.together = togetherCardHTML();
+  html.visit = visitCardHTML();
   html.special = specialCardHTML(nextSpecial);
   html.checklist = checklistNotes ? checklistCardHTML({
     mood: recentMoods.some((m) => m.role === State.role && m.day === todayStr),
@@ -4836,6 +5011,7 @@ async function renderHome() {
   }) : "";
   // sem nenhum card ligado, ainda mostra como os dois estão hoje
   const widgetIds = homeOrder().filter(homeWidgetOn);
+  const onboardingHTML = await onboardingHomeHTML(recentMoods).catch(() => "");
 
   view.innerHTML = `
     ${showMoodReminder ? `
@@ -4844,6 +5020,7 @@ async function renderHome() {
         <div class="banner-text"><strong>Já registrou seu humor de hoje?</strong>Leva só um minutinho e o seu par fica sabendo como você está 💗</div>
       </div>
     ` : ""}
+    ${onboardingHTML}
     ${shouldShowInstallHint() ? `
       <div class="banner banner-warm" id="install-banner" style="cursor:pointer;">
         <div class="banner-icon">📲</div>
@@ -4891,12 +5068,14 @@ ${(() => {
   $("#btn-home-month-next")?.addEventListener("click", () => { State.homeMonth = addMonths(State.homeMonth, 1); renderHome(); });
   $("#today-mood-card")?.addEventListener("click", () => setActiveTab("mood"));
   $("#together-card")?.addEventListener("click", openTogetherModal);
+  $("#visit-card")?.addEventListener("click", openVisitModal);
   $("#special-card")?.addEventListener("click", () => setActiveTab("calendar"));
   view.querySelectorAll(".checklist-row").forEach((btn) => {
     btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
   });
   $("#mood-reminder-banner")?.addEventListener("click", () => setActiveTab("mood"));
   $("#install-banner")?.addEventListener("click", openInstallGuide);
+  wireOnboardingHome();
   $("#kiss-clickzone")?.addEventListener("click", () => openKissModal(stats?.last_kiss_at));
   wireRechargeButtons();
 
@@ -9510,7 +9689,7 @@ ${googleLinked && myFriendGroups.length ? `    <button class="btn btn-block" id=
     <div class="section-title">Atalhos</div>
     <div class="settings-list">
 ${feat("streaks") ? settingsRowHTML({ iconName: "flame", title: "Sequências", sub: `🔥 ${loginStreak}d · 🥰 ${moodStreak}d`, dataView: "streaks" }) : ""}
-${settingsRowHTML({ iconName: "key", title: "Código do casal", sub: "Ver e copiar", dataView: "code" })}
+${settingsRowHTML({ iconName: "key", title: "Palavra-chave do casal", sub: "Ver, copiar e reenviar", dataView: "code" })}
 ${settingsRowHTML({ iconName: "lock", title: "Conta Google", sub: googleLinked ? "✅ Ligada" : "Ligar agora", dataView: "google" })}
 ${settingsRowHTML({ iconName: "users", title: "Modo Amigos", sub: !googleLinked ? "Precisa do Google" : myFriendGroups.length ? `${myFriendGroups.length} turma${myFriendGroups.length === 1 ? "" : "s"}` : "Criar ou entrar", dataView: "friendsMode" })}
 ${isPlayApp() ? "" : settingsRowHTML({ iconName: "credit-card", title: "Assinatura", sub: planLabel(couplePlan), dataView: "subscription" })}
@@ -9557,12 +9736,14 @@ async function renderProfileCode() {
   view.innerHTML = `<div class="center-note">Carregando...</div>`;
   const couple = await supabase.from("couples").select("code").eq("id", State.coupleId).single();
   view.innerHTML = `
-    ${profileSubHeader("🔑 Código do casal")}
+    ${profileSubHeader("🔑 Palavra-chave do casal")}
     <div class="card">
-      <div class="card-sub">Use em outro celular pra entrar como ${ROLE_LABEL[otherRole()]} (ou reinstalar).</div>
+      <div class="card-sub">Use em outro celular pra entrar como ${ROLE_LABEL[otherRole()]} (ou reinstalar). Só vocês dois devem saber.</div>
       <div class="onboarding-code" style="font-size:24px; padding:12px;">${escapeHTML(couple.data?.code || "") || "----"}</div>
     </div>
+    <div class="stack" style="margin-top:12px;">${inviteButtonsHTML()}</div>
   `;
+  wireInviteButtons(couple.data?.code || "", ROLE_LABEL[otherRole()]);
   wireProfileBack();
 }
 
@@ -10028,8 +10209,23 @@ const HOME_META = {
   mood: { t: "Humor de hoje", d: "Como cada um está hoje", nw: true },
   together: { t: "Dias juntos", d: "Contador desde a data que vocês escolherem", nw: true },
   special: { t: "Próxima data especial", d: "Aniversário de namoro e outras datas que vocês criaram", nw: true },
+  visit: { t: "Dias até nos vermos", d: "Contagem regressiva até o próximo encontro, pra quem namora à distância", nw: true },
   checklist: { t: "Checklist do dia", d: "O que você já fez hoje: humor, recadinho e desafio do dia", nw: true },
 };
+
+// receitas prontas da tela Personalizar: ligam e desligam o que combina com cada fase
+const PZ_RECIPES = [
+  { id: "dist", t: "✈️ À distância", d: "Contagem até se verem, humor e saudade em destaque.",
+    on: { visit: true, mood: true, moodstrip: true, miss: true, next: true, together: true, kiss: false, recharge: false, goal: false } },
+  { id: "juntos", t: "🏠 Moramos juntos", d: "Sem cronômetro de beijo nem meta de encontros; foco em humor, datas e checklist.",
+    on: { mood: true, together: true, special: true, checklist: true, visit: false, kiss: false, goal: false, next: false, recharge: false, miss: false } },
+  { id: "perto", t: "🚲 Separados, mas perto", d: "Encontros e meta do mês ligados, sem contagem de viagem.",
+    on: { kiss: true, goal: true, next: true, mood: true, miss: true, visit: false, recharge: false } },
+  { id: "comeco", t: "🌱 Começo de namoro", d: "Dias juntos, datas especiais e desafio do dia.",
+    on: { together: true, special: true, mood: true, daily: true, kiss: true, goal: false, recharge: false, visit: false } },
+  { id: "noivado", t: "💍 Noivado / casamento", d: "Dias juntos, datas especiais, checklist e próximo encontro.",
+    on: { together: true, special: true, checklist: true, mood: true, next: true, kiss: false, goal: false, recharge: false, visit: false } },
+];
 
 const FEATURE_LIST = [
   { k: "miss", g: "Recados e brincadeiras", t: "Saudade", d: "Encontro de saudade no calendário e mensagens de saudade" },
@@ -10075,6 +10271,56 @@ function togetherCardHTML() {
       <div style="font-family:var(--font-display); font-size:36px; font-weight:800; color:var(--accent-strong); line-height:1.2;">${days.toLocaleString("pt-BR")}</div>
       <div class="card-sub" style="margin-bottom:0;">${parts ? `${parts} · ` : ""}desde ${parseISODate(since).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })}</div>
     </div>`;
+}
+
+function visitCardHTML() {
+  const v = visitDate();
+  const left = v ? Math.round((parseISODate(v) - startOfDay(new Date())) / 86400000) : null;
+  if (v == null || left < 0) {
+    return `
+      <div class="card" id="visit-card" style="cursor:pointer; text-align:center;">
+        <div class="card-title" style="font-size:15px;">✈️ Dias até nos vermos</div>
+        <div class="card-sub" style="margin-bottom:0;">Toque pra escolher o dia do próximo encontro.</div>
+      </div>`;
+  }
+  return `
+    <div class="card" id="visit-card" style="cursor:pointer; text-align:center;">
+      <div class="card-title" style="font-size:15px;">✈️ Dias até nos vermos</div>
+      <div style="font-family:var(--font-display); font-size:36px; font-weight:800; color:var(--accent-strong); line-height:1.2;">${left === 0 ? "É hoje!" : left.toLocaleString("pt-BR")}</div>
+      <div class="card-sub" style="margin-bottom:0;">${left === 0 ? "Aproveitem muito" : left === 1 ? "falta 1 dia" : "dias"} · ${parseISODate(v).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })}</div>
+    </div>`;
+}
+
+function openVisitModal() {
+  const today = todayISO();
+  openModal(`
+    <h3 class="modal-title">✈️ Dias até nos vermos</h3>
+    <label class="field-label">Vamos nos ver em</label>
+    <input type="date" id="visit-date" value="${visitDate() || ""}" min="${today}" />
+    <p class="error-text" id="visit-err"></p>
+    <button class="btn btn-primary btn-block" style="margin-top:14px;" id="visit-save">Salvar</button>
+    ${visitDate() ? `<button class="btn btn-ghost btn-block" style="margin-top:6px;" id="visit-clear">Remover a data</button>` : ""}
+  `);
+  const save = async (value) => {
+    setBusy("#visit-save", true);
+    try {
+      State.settings = await db.updateCoupleFeatures(State.coupleId, (f) => ({
+        ...f, visit_date: value, last_editor: State.role, last_edit_at: new Date().toISOString(),
+      }));
+      setPeopleSettings(State.settings);
+      closeModal();
+      renderActiveTab();
+    } catch (e) {
+      $("#visit-err").textContent = "Não deu: " + (e.message || e);
+      setBusy("#visit-save", false);
+    }
+  };
+  $("#visit-save").addEventListener("click", () => {
+    const v = $("#visit-date").value;
+    if (!v || v < today) { $("#visit-err").textContent = "Escolha uma data a partir de hoje."; return; }
+    save(v);
+  });
+  $("#visit-clear")?.addEventListener("click", () => save(null));
 }
 
 function openTogetherModal() {
@@ -10200,6 +10446,7 @@ function openPersonalizeModal() {
   let order = homeOrder();
   let goal = goalTarget();
   let since = togetherSince() || "";
+  let visit = visitDate() || "";
   const today = todayISO();
   const rules = {};
   RULE_LIST.forEach((r) => { rules[r.k] = coinRule(r.k); });
@@ -10222,6 +10469,11 @@ function openPersonalizeModal() {
              <label class="hint-text" for="pz-since" style="margin:0;">Estamos juntos desde</label>
              <input type="date" id="pz-since" value="${since}" max="${today}" style="width:auto; flex:1; min-width:150px;" />
            </div>` : "";
+      const visitRow = id === "visit" && cur.visit
+        ? `<div style="padding:8px 0 4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+             <label class="hint-text" for="pz-visit" style="margin:0;">Vamos nos ver em</label>
+             <input type="date" id="pz-visit" value="${visit}" min="${today}" style="width:auto; flex:1; min-width:150px;" />
+           </div>` : "";
       return `
         <div style="border-bottom:1px solid var(--border);">
           <div class="switch-row" style="padding:8px 0;">
@@ -10236,7 +10488,7 @@ function openPersonalizeModal() {
             ${stepper}
             ${switchHTML(id, m.t)}
           </div>
-          ${together}
+          ${together}${visitRow}
         </div>`;
     }).join("");
 
@@ -10302,6 +10554,7 @@ function openPersonalizeModal() {
       paint();
     }));
     $("#pz-since")?.addEventListener("change", (e) => { since = e.target.value; });
+    $("#pz-visit")?.addEventListener("change", (e) => { visit = e.target.value; });
     list.querySelectorAll("[data-rule]").forEach((b) => b.addEventListener("click", () => {
       const k = b.dataset.rule, r = RULE_LIST.find((x) => x.k === k);
       rules[k] = Math.min(r.max || 20, Math.max(0, rules[k] + parseInt(b.dataset.rd, 10)));
@@ -10324,24 +10577,30 @@ function openPersonalizeModal() {
   openModal(`
     <h3 class="modal-title">🎛️ Personalizar nosso app</h3>
     <p class="card-sub">Ligue só o que faz sentido pra vocês e escolha a ordem da tela inicial. Qualquer um dos dois pode mudar, e o outro é avisado. Nada do que já foi registrado é apagado.</p>
-    <button type="button" class="btn btn-ghost btn-sm" id="pz-live-together">Atalho: moramos juntos</button>
+    <p class="hint-text" style="margin:10px 0 6px;"><strong>Comece por aqui:</strong> escolha como vocês vivem e a gente já liga o que combina. Depois dá pra ajustar item por item.</p>
+    <div id="pz-recipes" style="display:flex; flex-wrap:wrap; gap:6px;">
+      ${PZ_RECIPES.map((r) => `<button type="button" class="btn btn-secondary btn-sm" data-recipe="${r.id}" title="${r.d}">${r.t}</button>`).join("")}
+    </div>
+    <p class="hint-text" id="pz-recipe-note" style="margin:6px 0 0;"></p>
     <div id="pz-list"></div>
     <p class="error-text" id="pz-err"></p>
     <button class="btn btn-primary btn-block" style="margin-top:16px;" id="pz-save">Salvar</button>
   `);
   paint();
-  $("#pz-live-together").addEventListener("click", () => {
-    ["kiss", "goal", "next", "recharge", "miss"].forEach((k) => { cur[k] = false; });
-    cur.mood = true;
+  $("#pz-recipes").querySelectorAll("[data-recipe]").forEach((b) => b.addEventListener("click", () => {
+    const r = PZ_RECIPES.find((x) => x.id === b.dataset.recipe);
+    Object.assign(cur, r.on);
+    $("#pz-recipe-note").textContent = r.d + " Confira abaixo e toque em Salvar.";
     paint();
-  });
+  }));
   $("#pz-save").addEventListener("click", async () => {
     if (since && since > today) { $("#pz-err").textContent = "A data de início precisa já ter passado."; return; }
+    if (cur.visit && visit && visit < today) { $("#pz-err").textContent = "A data do encontro precisa ser de hoje em diante."; return; }
     setBusy("#pz-save", true);
     try {
       const goalChanged = goal !== goalTarget();
       State.settings = await db.updateCoupleFeatures(State.coupleId, (f) => ({
-        ...f, ...cur, home_order: order, together_since: since || null, goal_target: goal,
+        ...f, ...cur, home_order: order, together_since: since || null, visit_date: visit || null, goal_target: goal,
         coin_rules: { ...rules, lucky }, perks_off: [...perksOff],
         last_editor: State.role, last_edit_at: new Date().toISOString(),
       }));
