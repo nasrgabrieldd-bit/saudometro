@@ -1739,3 +1739,74 @@ html.v2 .mood-btn .label { font-size: 10.5px; overflow-wrap: normal; word-break:
 .fs-row.ok { color:var(--text-muted); }
 .fs-row.ok .fs-dot { background:var(--success-btn); border-color:var(--success-btn); }
 @media (min-width: 1024px) { .ob-grid { display:grid; grid-template-columns: 1fr 380px; gap:16px; align-items:start; } .ob-grid > .card { margin-top:0; } }
+
+/* ===== Jogos rápidos: Capidedão, CapiZap, CapiTinta, CapiBloco, CapiFuga (js/games/ng*.js e capi*.js) ===== */
+.ng-root{--ng-laranja:#ff914d;--ng-roxo:#7d6be0;--ng-marrom:#533e36;--ng-sol:#ffe79d;--ng-menta:#d7e8d8;--ng-lilas:#d9d5f5;--ng-pessego:#ffb587;display:flex;flex-direction:column;gap:12px;color:var(--text)}
+.ng-root *{box-sizing:border-box}
+.ng-root img{-webkit-user-drag:none;user-select:none}
+.ng-top{display:flex;align-items:center;gap:10px}
+.ng-title{font-family:var(--font-display);font-size:19px;margin:0}
+.ng-body{display:flex;flex-direction:column;gap:12px}
+.ng-help{margin:0;font-size:13px;font-weight:700;opacity:.75;line-height:1.35}
+.ng-coin{font:800 18px var(--font-display);color:#ffd35a;margin:0 0 10px}
+.ng-row{display:flex;gap:8px;flex-wrap:wrap}
+.ng-pill{border:0;border-radius:99px;padding:8px 14px;font-weight:800;background:#fff;color:var(--ng-marrom);font-size:13px;cursor:pointer}
+.ng-pill.on{background:var(--ng-marrom);color:#fff}
+.ng-btn{border:0;background:var(--ng-laranja);color:#fff;font:800 17px var(--font-display);padding:12px 20px;border-radius:16px;box-shadow:0 4px 0 #c96a2a;cursor:pointer}
+.ng-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c96a2a}
+.ng-btn.alt{background:var(--ng-lilas);color:var(--ng-marrom);box-shadow:0 4px 0 #aaa3d6}
+.ng-coins{font:800 15px var(--font-display);background:var(--ng-sol);color:var(--ng-marrom);padding:5px 12px;border-radius:99px}
+.ng-hud{display:flex;justify-content:space-between;align-items:center;font:800 18px var(--font-display)}
+.ng-big{font:800 46px/1 var(--font-display)}
+.ng-msg{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;background:#2e211ccc;color:#fff;text-align:center;padding:20px;font:800 28px/1.1 var(--font-display);border-radius:20px}
+.ng-msg p{font:700 15px var(--font-body,inherit);margin:8px 0 14px}.ng-msg img{height:110px;margin-bottom:6px}
+.ng-msg .ng-coin{margin:0 0 12px}
+/* Capidedão */
+.ng-arena{min-height:380px;height:52vh;max-height:520px;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;position:relative}
+.ng-half{flex:1;border:0;display:grid;place-items:center;font:800 20px var(--font-display);color:#fff;user-select:none;touch-action:none;position:relative;overflow:hidden;cursor:pointer}
+.ng-half.a{background:var(--ng-laranja)}.ng-half.b{background:var(--ng-roxo);transform:rotate(180deg)}
+.ng-half img{position:absolute;bottom:0;left:6%;height:78%;opacity:.95}
+.ng-half div{position:absolute;right:8%;top:50%;transform:translateY(-50%);text-align:right}
+.ng-half small{display:block;font:700 13px var(--font-body,inherit);opacity:.9}
+.ng-track{position:absolute;left:50%;top:6%;bottom:6%;width:10px;margin-left:-5px;background:#fff6;border-radius:9px;z-index:2;pointer-events:none}
+.ng-thumb{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:38px;z-index:3;box-shadow:0 4px 12px #0004;transition:top .06s;pointer-events:none}
+.ng-score{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:3;background:#fffd;color:var(--ng-marrom);border-radius:14px;padding:6px 10px;font:800 16px var(--font-display);pointer-events:none}
+/* CapiZap */
+.ng-stage{position:relative;height:min(58vh,460px);min-height:340px;background:var(--ng-menta);border-radius:24px;overflow:hidden;touch-action:none;user-select:none;color:var(--ng-marrom)}
+.ng-verb{position:absolute;top:12px;left:0;right:0;text-align:center;font:800 28px/1.05 var(--font-display);color:var(--ng-marrom);pointer-events:none;z-index:4;padding:0 10px}
+.ng-bar{height:10px;background:#fff;border-radius:9px;overflow:hidden}.ng-bar i{display:block;height:100%;background:var(--ng-laranja);width:100%}
+.ng-mc{position:absolute;border:0;background:none;padding:0;font-size:52px;line-height:1;touch-action:none;color:inherit;cursor:pointer}
+.ng-mc img{display:block;pointer-events:none}
+.ng-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ng-opts button{border:0;border-radius:16px;background:#fff;color:var(--ng-marrom);padding:16px 0;font:800 28px var(--font-display);cursor:pointer}
+/* CapiTinta */
+.ng-cvw{position:relative}
+.ng-canvas{display:block;width:100%;border-radius:18px;background:#fff;touch-action:none}
+.ng-sw{display:grid;place-items:center;padding:2px 0}
+.ng-stick{width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,#fff 0,#e9dccd 70%);border:6px solid var(--ng-marrom);position:relative;touch-action:none;box-shadow:inset 0 0 0 6px #fff,0 4px 0 #0003}
+.ng-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:var(--ng-laranja);box-shadow:0 4px 0 #c96a2a,inset 0 4px 6px #fff6;pointer-events:none}
+.ng-vs{display:flex;height:22px;border-radius:99px;overflow:hidden;background:#fff;font:800 12px/22px var(--font-body,inherit);color:#fff}
+.ng-vs i{display:block;text-align:center;transition:width .15s;font-style:normal;min-width:0;overflow:hidden}
+/* CapiBloco */
+.ng-board{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;background:var(--ng-marrom);padding:3px;border-radius:16px;aspect-ratio:1;touch-action:none}
+.ng-bc{border-radius:5px;background:#f3e6d8}
+.ng-bc.on{box-shadow:inset 0 -3px 0 #0003,inset 0 2px 0 #fff5}
+.ng-bc.pv{background:#8bd39a}.ng-bc.bad{background:#f2a3a3}.ng-bc.flash{animation:ng-fl .4s}
+@keyframes ng-fl{50%{background:#fff;transform:scale(1.12)}}
+.ng-tray{display:flex;justify-content:space-around;align-items:center;min-height:108px;background:#fff;border-radius:18px;padding:6px}
+.ng-pc{display:grid;gap:2px;padding:10px;touch-action:none;cursor:grab}
+.ng-pc i{display:block;width:20px;height:20px;border-radius:5px}.ng-pc i.e{background:none}
+.ng-ghost{position:fixed;z-index:3000;pointer-events:none;display:grid;gap:2px}
+.ng-ghost i{display:block;border-radius:5px}.ng-ghost i.e{background:none}
+.ng-pop{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:6;font:800 30px var(--font-display);color:#fff;text-shadow:0 3px 0 #c96a2a,0 0 12px #0006;display:flex;align-items:center;gap:6px;pointer-events:none;animation:ng-pp .9s forwards}
+.ng-pop img{height:70px}
+@keyframes ng-pp{to{opacity:0;transform:translate(-50%,-90%)}}
+/* CapiFuga */
+.ng-lagoa{position:relative;aspect-ratio:1;border-radius:20px;background:#9fd3d6;overflow:hidden;box-shadow:inset 0 0 0 5px #6fb1b8}
+.ng-lg{position:absolute;border:1px solid #fff4}
+.ng-pe{position:absolute;border:0;background:none;padding:0;cursor:pointer;transition:left .38s ease-in,top .38s ease-in,opacity .38s}
+.ng-pe img{width:92%;height:92%;object-fit:contain;pointer-events:none}
+.ng-pe b{position:absolute;right:0;bottom:0;width:36%;height:36%;border-radius:50%;background:var(--ng-marrom);color:#fff;font:800 clamp(10px,3.4vw,16px)/1 var(--font-display);display:grid;place-items:center;border:2px solid #fff}
+.ng-pe.hint{animation:ng-hp .5s infinite alternate}.ng-pe.shake{animation:ng-sk .3s}.ng-pe.blk{filter:drop-shadow(0 0 6px #e33)}
+@keyframes ng-hp{to{transform:scale(1.14)}}@keyframes ng-sk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.ng-root *{transition:none!important;animation:none!important}}

@@ -25,6 +25,11 @@ import * as cardGame from "./games/cardGame.js";
 import * as stopGame from "./games/stopGame.js";
 import * as capiEngine from "./games/capisurpresa.js";
 import * as capMart from "./games/capmart.js";
+import * as capiDedao from "./games/capidedao.js";
+import * as capiZap from "./games/capizap.js";
+import * as capiTinta from "./games/capitinta.js";
+import * as capiBloco from "./games/capibloco.js";
+import * as capiFuga from "./games/capifuga.js";
 import { cycleInfo, cycleRingSVG, cycleLegendHTML, cycleTilesHTML, cycleHelpHTML, cyclePhaseName, cycleTip, cyclePhaseOnDate, averageCycleLength, CYCLE_COLORS, CYCLE_DISCLAIMER } from "./cycle.js";
 import { pickSaudadeNudge } from "./nudges.js";
 import { periodStats, monthsStreak, parseTitleList, cleanTag, searchBooks, lookupBook, STATUS, SOURCES, BOOK_MOODS, BOOK_MOOD_BY_ID, MONTHS_PT } from "./books.js";
@@ -3155,6 +3160,7 @@ async function renderFriendsShop() {
         </div>
       </div>
     </div>
+    ${quickGamesCardsHTML()}
   `;
   const allPerks = { ...Object.fromEntries(promoted.map((p) => [p.id, p])), ...Object.fromEntries(promotedCustom.map((p) => [p.id, p])) };
 
@@ -3208,6 +3214,7 @@ async function renderFriendsShop() {
   $("#btn-open-capiverso-friends")?.addEventListener("click", () => renderGameHub("amigos", "cartas"));
   $("#btn-open-capistop-friends")?.addEventListener("click", () => renderGameHub("amigos", "stop"));
   $("#btn-open-capmart-friends")?.addEventListener("click", () => renderCapMartGame("amigos"));
+  wireQuickGames("amigos");
   $("#friends-new-perk-btn")?.addEventListener("click", openNewCustomPerkModal);
   $("#toggle-friends-promos")?.addEventListener("change", (e) => { try { localStorage.setItem("saudometro-promos-turma", e.target.checked ? "1" : "0"); } catch (err) { /* sem storage */ } renderFriendsShop(); });
   view.querySelectorAll("[data-ftab]").forEach((b) => b.addEventListener("click", () => { State.friendsShopTab = b.dataset.ftab; renderFriendsShop(); }));
@@ -8750,6 +8757,11 @@ async function renderHomeGameCard() {
           <span class="shortcut-title">CapMart</span>
           <span class="shortcut-sub">110 fases de trios</span>
         </button>
+        <button class="shortcut-card" data-game="rapidos">
+          <img src="img/capi/gamer.webp" alt="" style="width:44px; height:44px; border-radius:50%; object-fit:contain; background:var(--surface-alt);" />
+          <span class="shortcut-title">Jogos rápidos</span>
+          <span class="shortcut-sub">5 jogos, funcionam sem internet</span>
+        </button>
       </div>
     `;
     $("#home-games-grid").querySelectorAll("[data-game]").forEach((btn) => {
@@ -8757,11 +8769,97 @@ async function renderHomeGameCard() {
         const game = btn.dataset.game;
         if (game === "capibatman") goToGame(renderStarBattleGame, "casal");
         else if (game === "capmart") goToGame(renderCapMartGame, "casal");
+        else if (game === "rapidos") { State.shopView = "hub"; State.shopTab = "jogos"; goToGame(renderShop); }
         else goToGame(renderGameHub, "casal", game);
       });
     });
   } catch (e) { /* jogo ainda não tem progresso ou deu erro de rede: só não mostra o card */ }
 }
+
+// ================= JOGOS RÁPIDOS (Capidedão, CapiZap, CapiTinta, CapiBloco, CapiFuga) =================
+// Os cinco rodam 100% no aparelho (contra a Capi-bot ou duas pessoas no mesmo celular), então
+// abrem e jogam sem internet: o código vem do cache do service worker (sw.js). Só a moeda precisa
+// de rede; sem internet ela entra numa fila e é creditada quando a conexão volta.
+// Limite de moedas por dia (por aparelho) pra ninguém "fazer moeda" repetindo partida.
+const QUICK_GAMES = [
+  { id: "dedao", mod: capiDedao, name: "Capidedão", pose: "thug", sub: "queda de braço de dedão, melhor de 3" },
+  { id: "zap", mod: capiZap, name: "CapiZap", pose: "gamer", sub: "mais de 150 microjogos relâmpago" },
+  { id: "tinta", mod: capiTinta, name: "CapiTinta", pose: "festa", sub: "joystick analógico, pinte mais chão" },
+  { id: "bloco", mod: capiBloco, name: "CapiBloco", pose: "laptop", sub: "encaixe peças e limpe linhas" },
+  { id: "fuga", mod: capiFuga, name: "CapiFuga", pose: "mochila", sub: "tire as capivaras da lagoa" },
+];
+const QUICK_COIN_CAP = 20;
+const QUICK_COIN_DAY_KEY = "quickGamesCoinsDay";
+const QUICK_COIN_QUEUE_KEY = "quickGamesCoinQueue";
+
+function quickGamesCardsHTML() {
+  return QUICK_GAMES.map((g) => `
+    <div class="card" data-quick-game="${g.id}" style="cursor:pointer;">
+      <div class="row" style="align-items:center; gap:10px;">
+        <img src="img/capi/${g.pose}.webp" alt="${g.name}" style="width:48px; height:48px; border-radius:12px; object-fit:contain; flex:none; background:var(--surface-alt);" />
+        <div style="flex:1;">
+          <div class="card-title" style="font-size:15px; margin-bottom:0;">${g.name}</div>
+          <div class="hint-text" style="margin:0;">${g.sub} · sem internet</div>
+        </div>
+      </div>
+    </div>`).join("");
+}
+function wireQuickGames(scope) {
+  document.querySelectorAll("[data-quick-game]").forEach((el) => el.addEventListener("click", () => openQuickGame(scope, el.dataset.quickGame)));
+}
+
+function openQuickGame(scope, id) {
+  const game = QUICK_GAMES.find((g) => g.id === id);
+  if (!game) return;
+  quickGameSyncPending().catch(() => {});
+  const isAmigos = scope === "amigos";
+  const container = isAmigos ? $("#friends-view") : view;
+  game.mod.mount(container, {
+    scope,
+    coinsOn: isAmigos ? true : coinsOn(),
+    onBack: () => { if (isAmigos) { State.friendsShopTab = "jogos"; renderFriendsShop(); } else { State.shopView = "hub"; State.shopTab = "jogos"; renderShop(); } },
+    reward: (amount, reason) => quickGameReward(scope, amount, reason),
+  });
+}
+
+// devolve na hora quantas moedas contam (já descontado o limite do dia) e grava em segundo plano
+function quickGameReward(scope, amount, reason) {
+  if (scope !== "amigos" && !coinsOn()) return 0;
+  amount = Math.floor(amount);
+  if (amount <= 0) return 0;
+  const today = toISODate(new Date());
+  let day = {};
+  try { day = JSON.parse(localStorage.getItem(QUICK_COIN_DAY_KEY) || "{}"); } catch (e) { day = {}; }
+  if (day.d !== today) day = { d: today, n: 0 };
+  const granted = Math.max(0, Math.min(amount, QUICK_COIN_CAP - (day.n || 0)));
+  if (granted <= 0) return 0;
+  day.n = (day.n || 0) + granted;
+  try { localStorage.setItem(QUICK_COIN_DAY_KEY, JSON.stringify(day)); } catch (e) { /* sem storage: só não limita */ }
+  const item = { scope, amount: granted, reason, scopeId: scope === "amigos" ? State.friendGroup?.id : State.coupleId, userId: State.userId, role: State.role };
+  quickGameSaveCoins(item).catch(() => quickGameQueue(item));
+  return granted;
+}
+async function quickGameSaveCoins(item) {
+  if (!item.scopeId) throw new Error("sem escopo");
+  if (item.scope === "amigos") await friends.addCoinBonus(item.scopeId, item.userId, item.amount, item.reason);
+  else await db.addCoinTransaction(item.scopeId, item.role, item.amount, item.reason);
+}
+function quickGameQueue(item) {
+  try {
+    const q = JSON.parse(localStorage.getItem(QUICK_COIN_QUEUE_KEY) || "[]");
+    q.push(item);
+    localStorage.setItem(QUICK_COIN_QUEUE_KEY, JSON.stringify(q));
+  } catch (e) { /* sem storage: essa moeda não sincroniza depois */ }
+}
+async function quickGameSyncPending() {
+  let q;
+  try { q = JSON.parse(localStorage.getItem(QUICK_COIN_QUEUE_KEY) || "[]"); } catch (e) { return; }
+  if (!q.length) return;
+  const left = [];
+  for (const item of q) { try { await quickGameSaveCoins(item); } catch (e) { left.push(item); } }
+  try { localStorage.setItem(QUICK_COIN_QUEUE_KEY, JSON.stringify(left)); } catch (e) {}
+}
+window.addEventListener("online", () => { quickGameSyncPending().catch(() => {}); });
 
 // ================= JOGOS (CapMart) =================
 // mesma ideia do Capibatman: o motor (js/games/capmart.js) não sabe nada de casal/turma/moeda.
@@ -9413,9 +9511,11 @@ function shopGamesCardsHTML() {
         </div>
       </div>
     </div>
+    ${quickGamesCardsHTML()}
   `;
 }
 function wireShopGames() {
+  wireQuickGames("casal");
   $("#btn-open-star-battle").addEventListener("click", () => renderStarBattleGame("casal"));
   $("#btn-open-capiverso-casal").addEventListener("click", () => renderGameHub("casal", "cartas"));
   $("#btn-open-capistop-casal").addEventListener("click", () => renderGameHub("casal", "stop"));

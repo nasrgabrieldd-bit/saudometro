@@ -1,5 +1,5 @@
 // bump isso a cada deploy relevante: força limpar cache velho do celular
-const CACHE_VERSION = "v148";
+const CACHE_VERSION = "v149";
 const CACHE_NAME = `saudometro-${CACHE_VERSION}`;
 
 // o "casco" do app: guardado no aparelho pra o app abrir mesmo sem internet
@@ -13,6 +13,7 @@ const SHELL = [
   "js/nudges.js", "js/people.js", "js/perks.js", "js/photo.js", "js/plans.js", "js/push.js", "js/questions.js", "js/supabaseClient.js",
   "js/theme.js", "js/util.js", "js/vendor/supabase.js",
   "js/games/starBattle.js", "js/games/starBattleLevels.js", "js/games/cardGame.js", "js/games/stopGame.js", "js/games/capisurpresa.js", "js/games/capmart.js",
+  "js/games/ngCommon.js", "js/games/capidedao.js", "js/games/capizap.js", "js/games/capitinta.js", "js/games/capibloco.js", "js/games/capifuga.js",
 ];
 
 self.addEventListener("install", (event) => {

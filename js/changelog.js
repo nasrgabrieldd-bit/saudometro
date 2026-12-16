@@ -488,6 +488,13 @@ export const CHANGELOG = [
     title: "Agora tem versão para computador",
     text: "No computador o Saudômetro ocupa a tela inteira, com menu lateral, cartões lado a lado e o mesmo modo claro e escuro. É só abrir o endereço do app no navegador. No celular continua igual.",
   },
+  {
+    id: "jogos-rapidos",
+    tag: "geral",
+    emoji: "🎮",
+    title: "5 jogos novos, que funcionam sem internet",
+    text: "Capidedão (queda de braço de dedão), CapiZap (mais de 150 microjogos), CapiTinta (pinte mais chão com o joystick), CapiBloco (encaixe peças) e CapiFuga (tire as capivaras da lagoa). Estão em Lojinha > Jogos e no card Jogos rápidos da Home. Dá pra jogar até no avião; as moedas entram quando a internet volta.",
+  },
 ];
 
 const SEEN_KEY = "changelogSeen";
