@@ -83,7 +83,20 @@ function messageFor(table: string, type: string, record: any): Msg {
   return null;
 }
 
+
+// Só o banco (Database Webhook) pode chamar esta função: ele manda a chave de serviço no
+// Authorization. Sem isso qualquer pessoa com a chave pública do app conseguiria forjar
+// notificações push para qualquer usuário. WEBHOOK_SECRET (opcional) também vale, no header
+// x-webhook-secret.
+function autorizado(req: Request): boolean {
+  const auth = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  const extra = Deno.env.get("WEBHOOK_SECRET");
+  const sec = req.headers.get("x-webhook-secret");
+  return (auth.length > 0 && auth === SERVICE_ROLE_KEY) || (!!extra && !!sec && sec === extra);
+}
+
 Deno.serve(async (req) => {
+  if (!autorizado(req)) return new Response("não autorizado", { status: 401 });
   try {
     const payload = await req.json();
     const type = payload.type;
