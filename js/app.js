@@ -262,8 +262,8 @@ function renderGoogleGate() {
   $("#screen-onboarding").innerHTML = `
     <img class="app-cover" id="logo-egg" src="img/capa-app.webp" alt="Capi, a mascote do Saudômetro" width="1024" height="500" />
     <h1>Saudômetro</h1>
-    ${pendingCode() ? `<div class="invite-msg" style="text-align:center;">💗 <b>Seu par te chamou pro Saudômetro!</b><br>Entre com o Google e a palavra-chave já vai preenchida.</div>` : ""}
-    <p class="tagline">o encontrômetro do casal (e, se quiser, da turma de amigos também). Entra com sua conta Google pra começar.</p>
+    ${pendingCode() ? `<div class="invite-msg ob-tag" style="max-width:none;">💗 <b>Seu par te chamou pro Saudômetro!</b><br>Entre com o Google e a palavra-chave<br>já vai preenchida.</div>` : ""}
+    <p class="tagline ob-tag">Pra matar a saudade e se falar melhor,<br>um dia de cada vez.<br><span style="font-size:13px;">Entre com sua conta Google pra começar.</span></p>
     <div class="stack">
       <label class="hint-text" style="display:flex; align-items:flex-start; gap:8px; text-align:left; font-size:12.5px; cursor:pointer;">
         <input type="checkbox" id="age-confirm" style="margin-top:2px; flex:none;" />
@@ -271,7 +271,7 @@ function renderGoogleGate() {
       </label>
       <button class="btn btn-primary btn-block" id="btn-google-gate">Continuar com o Google</button>
       <p class="error-text" id="onboarding-error"></p>
-      <p class="hint-text" style="text-align:center; font-size:12px; margin:0;">Grátis · só vocês veem o que registram · dá pra apagar tudo quando quiser</p>
+      <p class="hint-text ob-tag" style="font-size:12px; margin:0;">Só vocês veem o que registram. Dá pra apagar tudo quando quiser.</p>
       <a class="hint-text" href="demo.html" style="text-align:center; font-size:12.5px; color:inherit;">👀 Ver como é por dentro, sem entrar</a>
     </div>
     <p class="hint-text" id="egg-text" style="text-align:center; font-size:11.5px; font-style:italic; margin:14px 8px 0; display:none;">Um app feito com amor: o Gabriel quis entender melhor a Tata, e criou um jeito de matar a saudade e falar de sentimentos. Que ele ajude você e quem você ama também.</p>
@@ -1006,7 +1006,7 @@ function renderOnboardingChoices() {
   $("#screen-onboarding").innerHTML = `
     <img class="app-cover" id="logo-egg" src="img/capa-app.webp" alt="Capi, a mascote do Saudômetro" width="1024" height="500" />
     <h1>Saudômetro</h1>
-    <p class="tagline">o encontrômetro do casal. Combinem os encontros do mês, guardem o humor do dia e mandem sinais de saudade um pro outro.</p>
+    <p class="tagline ob-tag">Pra matar a saudade e se falar melhor,<br>um dia de cada vez.</p>
     <div class="stack" id="onboarding-choices">
       <p class="hint-text" style="text-align:center; margin:0 0 4px;">Só uma pessoa precisa criar. A outra entra depois, com a palavra-chave.</p>
       <button class="btn btn-primary btn-block" id="btn-create">✨ Eu vou criar o nosso espaço</button>

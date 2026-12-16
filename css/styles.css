@@ -781,6 +781,7 @@ label.field-label:first-child { margin-top: 0; }
 }
 #screen-onboarding .logo { font-size: 52px; }
 #screen-onboarding h1 { font-size: 30px; margin-bottom: 6px; }
+#screen-onboarding .ob-tag { text-align:center; text-wrap:balance; margin-left:auto; margin-right:auto; max-width:320px; }
 #screen-onboarding .tagline { color: var(--text-muted); font-size: 14.5px; margin-bottom: 10px; }
 .onboarding-code {
   font-family: var(--font-display);
