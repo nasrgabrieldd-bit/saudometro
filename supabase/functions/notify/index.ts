@@ -40,6 +40,11 @@ const pickReminder = (nome: string): [string, string] => {
 };
 
 function messageFor(table: string, type: string, record: any, oldRecord: any): Msg {
+  // aviso de novidade do app, disparado à mão por scripts/avisar-novidade.mjs (Actions > Manutenção do banco)
+  if (table === "app_news" && type === "INSERT" && record.role && record.title && record.body) {
+    return { targetRole: record.role, title: String(record.title).slice(0, 80), body: String(record.body).slice(0, 200), path: record.path || "" };
+  }
+
   if (table === "mood_reminder" && type === "INSERT") {
     const [title, body] = pickReminder(ROLE_LABEL[record.role] || "amor");
     return { targetRole: record.role, title, body, path: "?tab=mood" };
