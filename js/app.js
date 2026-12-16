@@ -6321,8 +6321,17 @@ function renderFriendsShelf() {
   return renderEstante();
 }
 
+// capas só de endereços https (a capa vem do catálogo, mas fica guardada no banco: nada de endereço estranho)
+const COVER_OK = /^https:\/\/[a-z0-9.-]+\//i;
+// a CSP do app não permite onerror="" dentro do HTML: o erro de carregar a capa é tratado aqui, uma vez só
+document.addEventListener("error", (ev) => {
+  const img = ev.target;
+  if (!(img instanceof HTMLImageElement) || !img.dataset.t || !img.dataset.cover) return;
+  img.replaceWith(Object.assign(document.createElement("div"), { className: img.dataset.cover + " bk-cover-fb", textContent: img.dataset.t }));
+}, true);
+
 function coverHTML(b, cls = "bk-cover") {
-  if (b.cover_url) return `<img class="${cls}" src="${escapeHTML(b.cover_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'${cls} bk-cover-fb',textContent:this.dataset.t}))" data-t="${escapeHTML((b.title || "").slice(0, 40))}">`;
+  if (b.cover_url && COVER_OK.test(b.cover_url)) return `<img class="${cls}" src="${escapeHTML(b.cover_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-cover="${cls}" data-t="${escapeHTML((b.title || "").slice(0, 40))}">`;
   return `<div class="${cls} bk-cover-fb">${escapeHTML((b.title || "").slice(0, 40))}</div>`;
 }
 
