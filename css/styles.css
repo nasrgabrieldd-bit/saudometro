@@ -1621,7 +1621,7 @@ html.v2 .mood-btn .label { font-size: 10.5px; overflow-wrap: normal; word-break:
 #screen-friends .th-track i { background: var(--friends-accent) !important; }
 
 /* ---------- Campanhas por data (Black Friday, Natal, Ano Novo...) ---------- */
-.camp { position: relative; overflow: hidden; border-radius: 26px; min-height: 190px; padding: 18px; color: #fff; display: flex; align-items: stretch; margin-bottom: 14px; cursor: pointer; }
+.camp { position: relative; isolation: isolate; overflow: hidden; border-radius: 26px; min-height: 190px; padding: 18px; color: #fff; display: flex; align-items: stretch; margin-bottom: 14px; cursor: pointer; }
 .camp:focus-visible { outline: 3px solid var(--accent-btn); outline-offset: 2px; }
 .camp-deco { position: absolute; inset: 0; pointer-events: none; opacity: .45; }
 .camp-t { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 6px; max-width: 58%; }
