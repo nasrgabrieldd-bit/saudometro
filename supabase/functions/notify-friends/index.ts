@@ -37,6 +37,10 @@ const MOOD_REMINDERS: Array<[string, string]> = [
 ];
 
 function messageFor(table: string, type: string, record: any): Msg {
+  // aviso de novidade do app, disparado à mão por scripts/avisar-novidade.mjs (Actions > Manutenção do banco)
+  if (table === "app_news" && type === "INSERT" && record.user_id && record.title && record.body) {
+    return { title: String(record.title).slice(0, 80), body: String(record.body).slice(0, 200), path: record.path || "", targetUserId: record.user_id };
+  }
   if (table === "mood_reminder" && type === "INSERT") {
     const [title, body] = MOOD_REMINDERS[Math.floor(Math.random() * MOOD_REMINDERS.length)];
     return { title, body, path: "?tab=mood", targetUserId: record.user_id };

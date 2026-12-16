@@ -17,13 +17,26 @@ on:
       tarefa:
         description: "O que rodar"
         type: choice
-        options: [tudo, acordar, limpar-lembrancas, limpar-feed, entregar-aniversario, lembrar-humor, backup]
+        options: [tudo, acordar, limpar-lembrancas, limpar-feed, entregar-aniversario, lembrar-humor, backup, avisar-novidade]
         default: tudo
       alvo_role:
         description: "Só pra lembrar-humor: manda na hora pra uma pessoa do casal (gabriel ou tata), ignorando horário e se já registrou"
         type: choice
         options: ["", gabriel, tata]
         default: ""
+      novidade_titulo:
+        description: "Só pra avisar-novidade: título da notificação"
+        default: "Jogos novos no Saudômetro 🎮"
+      novidade_texto:
+        description: "Só pra avisar-novidade: texto da notificação"
+        default: "5 jogos novos com a Capi, e dá pra jogar até sem internet. Vem ver!"
+      novidade_caminho:
+        description: "Só pra avisar-novidade: onde o app abre ao tocar (ex.: ?tab=shop)"
+        default: "?tab=shop"
+      novidade_enviar:
+        description: "Só pra avisar-novidade: marque para ENVIAR de verdade (desmarcado = só conta quantas pessoas receberiam)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -96,6 +109,23 @@ jobs:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           ALVO_ROLE: ${{ inputs.alvo_role }}
         run: node scripts/lembrete-humor.mjs
+
+  avisar-novidade:
+    if: github.event_name == 'workflow_dispatch' && inputs.tarefa == 'avisar-novidade'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Avisar por push quem tem o app instalado (só envia se "novidade_enviar" estiver marcado)
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          TITULO: ${{ inputs.novidade_titulo }}
+          TEXTO: ${{ inputs.novidade_texto }}
+          CAMINHO: ${{ inputs.novidade_caminho }}
+          ENVIAR: ${{ inputs.novidade_enviar && '1' || '0' }}
+        run: node scripts/avisar-novidade.mjs
 
   backup:
     if: github.event.schedule == '43 9 * * 0' || github.event_name == 'workflow_dispatch' && (inputs.tarefa == 'tudo' || inputs.tarefa == 'backup')
